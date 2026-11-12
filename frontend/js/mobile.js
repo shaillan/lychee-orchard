@@ -623,6 +623,9 @@
   function paintScan() {
     const el = $('#view-scan');
     const plots = plotsCache || [];
+    // 小程序端 plotIndex 默认为 0，识别总是带着地块；H5 之前默认「请选择地块」，
+    // 没选地块的识别写不了台账，处置按钮点了只会 400。这里对齐成默认第一个地块。
+    if (!scanState.plotId && plots.length) scanState.plotId = String(plots[0].id);
     const pestOpts = (pestsCache || []).map(p => `<option value="${esc(p.name)}" ${scanState.demoPest === p.name ? 'selected' : ''}>${esc(p.name)}（${esc(p.kind)}）</option>`).join('');
     const plotOpts = plots.map(p => `<option value="${p.id}" ${String(scanState.plotId) === String(p.id) ? 'selected' : ''}>${esc(p.name)}（${esc(p.variety)}）</option>`).join('');
 
@@ -800,6 +803,9 @@
       pesticides: s.pesticides || [],
       warnings: s.warnings || [],
       pending: !r.status || r.status === 'pending',
+      // 未关联地块的识别写不了台账（后端会 400），提前把入口收起来，
+      // 别让用户点了五次「人工清除」才看到报错。
+      hasPlot: !!(r.plot_id || r.plotId),
       handleTip: '',
       recommendedAction: ra,
       actionLabel: { pesticide: '按建议用药', operation: '人工清除', ignore: '观察（暂不处理）', none: '无需处置' }[ra] || '',
@@ -814,7 +820,14 @@
     const warns = r.warnings.map(w => `<div class="alert serious mt"><div class="al-detail">${esc(w)}</div></div>`).join('');
 
     let actions = '';
-    if (r.pending && r.showActions) {
+    if (r.pending && r.showActions && !r.hasPlot) {
+      actions = `<div class="alert warning mt"><div class="al-title">未关联地块</div>
+        <div class="al-detail">本次识别没有选择地块，无法写入用药/农事台账。重新拍照时先选地块，或先「忽略」/标「误判」留下记录。</div></div>
+        <div class="row mt">
+          <div class="btn ghost" onclick="handleRecognition('false_positive')">误判</div>
+          <div class="btn ghost" onclick="handleRecognition('ignore')">忽略</div>
+        </div>`;
+    } else if (r.pending && r.showActions) {
       actions = `<div class="small muted mt">识别后处置（形成闭环，处置记录回链本次识别）</div>
         ${r.pesticides.length ? `<div class="${btnCls('pesticide')}" onclick="handleRecognition('pesticide')">按建议用药${r.recommendedAction === 'pesticide' ? ' · 推荐' : ''}</div>` : ''}
         <div class="${btnCls('operation')}" onclick="handleRecognition('operation')">人工清除${r.recommendedAction === 'operation' ? ' · 推荐' : ''}</div>
