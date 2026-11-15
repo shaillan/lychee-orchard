@@ -13,21 +13,109 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import logging
 import random
 import re
+import threading
+import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from . import config
-from .rules import MOCK_CLASS_POOL, PESTS, build_suggestion
+from .vision_log import image_meta, record_call
+from .rules import LOW_CONFIDENCE, MOCK_CLASS_POOL, PESTS, build_suggestion
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "static" / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# 成本控制：并发闸门 / 每日调用额度 / 熔断
+# 免费档限流频繁（智谱 1305 / 429），突发流量全部打到上游只会换来更多重试。
+# 这里的状态都是进程内计数；服务按单 worker 运行（见 run.py）。
+# ---------------------------------------------------------------------------
+class VisionBudgetExceeded(RuntimeError):
+    """当天的视觉调用额度已用完。"""
+
+
+class VisionCircuitOpen(RuntimeError):
+    """连续失败后熔断，冷却期内不再请求上游。"""
+
+
+_LIMIT_LOCK = threading.Lock()
+_DAY_KEY = ""
+_DAILY_CALLS = 0
+_CONSECUTIVE_FAILS = 0
+_BREAKER_OPEN_UNTIL = 0.0
+_VISION_SEM = threading.BoundedSemaphore(max(1, config.VISION_MAX_CONCURRENCY))
+
+
+def _before_call() -> None:
+    """真正发 HTTP 之前调用：重置日计数、检查额度与熔断。"""
+    global _DAY_KEY, _DAILY_CALLS
+    now = time.time()
+    today = datetime.now().strftime("%Y-%m-%d")
+    with _LIMIT_LOCK:
+        if today != _DAY_KEY:
+            _DAY_KEY, _DAILY_CALLS = today, 0
+        if _BREAKER_OPEN_UNTIL > now:
+            raise VisionCircuitOpen(
+                f"视觉接口熔断中，{int(_BREAKER_OPEN_UNTIL - now)} 秒后自动恢复"
+            )
+        limit = config.VISION_DAILY_CALL_LIMIT
+        if limit and _DAILY_CALLS >= limit:
+            raise VisionBudgetExceeded(f"今日视觉调用已达上限 {limit} 次")
+        _DAILY_CALLS += 1
+        if limit and _DAILY_CALLS == max(1, int(limit * 0.8)):
+            logger.warning("视觉调用已达今日额度的 80%%（%d/%d）", _DAILY_CALLS, limit)
+
+
+def _after_call(ok: bool, transient: bool = True) -> None:
+    """记录一次调用结果；连续瞬时失败（429/503/超时）达到阈值就熔断。"""
+    global _CONSECUTIVE_FAILS, _BREAKER_OPEN_UNTIL
+    with _LIMIT_LOCK:
+        if ok:
+            _CONSECUTIVE_FAILS = 0
+            _BREAKER_OPEN_UNTIL = 0.0
+            return
+        if not transient:
+            return
+        _CONSECUTIVE_FAILS += 1
+        fails = config.VISION_BREAKER_FAILS
+        if fails and _CONSECUTIVE_FAILS >= fails:
+            _BREAKER_OPEN_UNTIL = time.time() + config.VISION_BREAKER_COOLDOWN
+            logger.warning(
+                "视觉调用连续失败 %d 次，熔断 %.0f 秒",
+                _CONSECUTIVE_FAILS, config.VISION_BREAKER_COOLDOWN,
+            )
+
+
+def _reset_cost_state() -> None:
+    """测试用：清空日计数、熔断和并发状态之外的统计。"""
+    global _DAY_KEY, _DAILY_CALLS, _CONSECUTIVE_FAILS, _BREAKER_OPEN_UNTIL
+    with _LIMIT_LOCK:
+        _DAY_KEY, _DAILY_CALLS = "", 0
+        _CONSECUTIVE_FAILS, _BREAKER_OPEN_UNTIL = 0, 0.0
+
+
+def pipeline_fingerprint() -> str:
+    """提示词 / 模型 / 复核开关 / 图片规范化的指纹：配置变化时缓存自动失效。"""
+    parts = [
+        SYSTEM_PROMPT,
+        CONFIRM_SYSTEM_PROMPT,
+        config.VISION_MODEL,
+        config.VISION_FALLBACK_MODEL,
+        "1" if config.VISION_CONFIRM else "0",
+        config.VISION_IMAGE_FORMAT,
+        f"norm1:{config.VISION_MAX_SIDE}:{config.VISION_JPEG_QUALITY}",
+    ]
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:12]
 
 # 可选类别：知识库中的病虫害 + 健康叶片/果实 + 兜底
 VLM_CLASSES = [k for k in PESTS.keys()]
@@ -113,6 +201,33 @@ def save_image(data: bytes, suffix: str = ".jpg") -> tuple[str, str]:
     return f"/static/uploads/{name}", str(path)
 
 
+def prepare_image(image_bytes: bytes) -> bytes:
+    """送云端前规范化图片：纠正 EXIF 方向、统一 JPEG、限制长边。
+
+    只改变发给模型的数据，落盘仍是原图。无法解码时原样返回，
+    不让「图片规范化」成为识别失败的新原因。
+    """
+    if not image_bytes or config.VISION_MAX_SIDE <= 0:
+        return image_bytes
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode != "RGB":
+                img = img.convert("RGB")
+            if max(img.size) > config.VISION_MAX_SIDE:
+                img.thumbnail(
+                    (config.VISION_MAX_SIDE, config.VISION_MAX_SIDE), Image.LANCZOS
+                )
+            out = io.BytesIO()
+            img.save(out, format="JPEG", quality=config.VISION_JPEG_QUALITY, optimize=True)
+        return out.getvalue()
+    except Exception as exc:  # 损坏 / 不支持的格式：按原图发送，交给上游判断
+        logger.warning("图片规范化失败，按原图发送：%s", exc)
+        return image_bytes
+
+
 # ---------------------------------------------------------------------------
 # 云识别：OpenAI 兼容的视觉接口（智谱 GLM / 通义千问 / 豆包 / 硅基流动 / 本地 Ollama）
 # ---------------------------------------------------------------------------
@@ -146,10 +261,14 @@ def _vision_chat(
     models: list[str] | None = None,
     retry: bool = True,
     timeout: float | None = None,
+    purpose: str = "first",
+    request_id: str | None = None,
+    call_log: list | None = None,
 ) -> tuple[str, str]:
-    """OpenAI 兼容的视觉调用，返回 (content, 实际命中的模型名)。"""
-    import time
+    """OpenAI 兼容的视觉调用，返回 (content, 实际命中的模型名)。
 
+    purpose/request_id/call_log 只用于成本埋点，不参与业务逻辑。
+    """
     import httpx
 
     payload = {
@@ -168,27 +287,67 @@ def _vision_chat(
         # 智谱多模态接口带 max_tokens 会报 1210，这里不能设；输出长度靠提示词约束。
     }
 
+    meta = image_meta(image_bytes) if config.VISION_METRICS else {}
+    fingerprint = pipeline_fingerprint()
     delays = _RETRY_DELAYS if retry else ()
     last_error = ""
-    for model in (models or _models_to_try()):
+
+    def log_call(**extra) -> None:
+        entry = {
+            "request_id": request_id,
+            "purpose": purpose,
+            "model": extra.pop("model", payload["model"]),
+            "attempt": extra.pop("attempt", 1),
+            "is_fallback": extra.pop("is_fallback", False),
+            "pipeline_version": fingerprint,
+            **meta,
+            **extra,
+        }
+        if config.VISION_METRICS:
+            record_call(**entry)
+        if call_log is not None:
+            call_log.append(entry)
+
+    for model_index, model in enumerate(models or _models_to_try()):
         payload["model"] = model
         resp = None
         for attempt in range(len(delays) + 1):
+            _before_call()
+            started = time.perf_counter()
             try:
-                resp = httpx.post(
-                    config.VISION_BASE_URL,
-                    headers={
-                        "Authorization": f"Bearer {config.VISION_API_KEY}",
-                        "Content-Type": "application/json",
-                    },
-                    json=payload,
-                    timeout=timeout or config.VISION_TIMEOUT,
-                )
+                with _VISION_SEM:
+                    resp = httpx.post(
+                        config.VISION_BASE_URL,
+                        headers={
+                            "Authorization": f"Bearer {config.VISION_API_KEY}",
+                            "Content-Type": "application/json",
+                        },
+                        json=payload,
+                        timeout=timeout or config.VISION_TIMEOUT,
+                    )
             except Exception as exc:  # 超时/连接失败：换下一个模型，别直接放弃
+                latency_ms = round((time.perf_counter() - started) * 1000)
+                _after_call(False, True)
+                log_call(model=model, attempt=attempt + 1,
+                         is_fallback=model_index > 0, status="transport_error",
+                         http_status=None, latency_ms=latency_ms,
+                         error=type(exc).__name__)
                 last_error = f"{model}: {type(exc).__name__}: {exc}"
                 resp = None
                 break
-            if resp.status_code not in _RETRY_STATUS or attempt == len(delays):
+
+            latency_ms = round((time.perf_counter() - started) * 1000)
+            try:  # 测试里用 Mock 模拟响应，没有真实状态码时按成功处理
+                status_code = int(getattr(resp, "status_code", 0))
+            except (TypeError, ValueError):
+                status_code = 200
+            transient = status_code in _RETRY_STATUS or status_code >= 500
+            _after_call(status_code < 400, transient)
+            if status_code >= 400:
+                log_call(model=model, attempt=attempt + 1,
+                         is_fallback=model_index > 0, status="http_error",
+                         http_status=status_code, latency_ms=latency_ms)
+            if status_code not in _RETRY_STATUS or attempt == len(delays):
                 break
             time.sleep(delays[attempt])
 
@@ -204,23 +363,45 @@ def _vision_chat(
             body = resp.json()
             content = body["choices"][0]["message"]["content"]
         except Exception as exc:  # 网关返回非 JSON 时也换模型，而不是整张图降级成 mock
+            log_call(model=model, attempt=1, is_fallback=model_index > 0,
+                     status="parse_error", http_status=status_code,
+                     latency_ms=latency_ms, error=type(exc).__name__)
             last_error = f"{model}: 响应解析失败: {exc} | {str(getattr(resp, 'text', ''))[:200]}"
             continue
         if isinstance(content, list):  # 部分兼容实现返回分段内容
             content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
+
+        usage = body.get("usage") if isinstance(body, dict) else None
+        usage = usage if isinstance(usage, dict) else {}
+        log_call(
+            model=model, attempt=1, is_fallback=model_index > 0,
+            status="ok", http_status=status_code, latency_ms=latency_ms,
+            prompt_tokens=usage.get("prompt_tokens", usage.get("input_tokens")),
+            completion_tokens=usage.get("completion_tokens", usage.get("output_tokens")),
+            total_tokens=usage.get("total_tokens"),
+            image_tokens=usage.get("image_tokens")
+            or (usage.get("prompt_tokens_details") or {}).get("image_tokens"),
+            finish_reason=(body.get("choices") or [{}])[0].get("finish_reason"),
+        )
         return str(content), model
 
     raise RuntimeError(last_error or "所有视觉模型均调用失败")
 
 
-def _remote_recognize(image_bytes: bytes) -> tuple[str, float, str, str]:
+def _remote_recognize(
+    image_bytes: bytes,
+    call_log: list | None = None,
+    request_id: str | None = None,
+) -> tuple[str, float, str, str]:
     """首轮识别，返回 (类别, 置信度, 实际命中的模型名, 首轮观察到的证据)。"""
     # 限流/截断时模型可能只回一个 class 就断了（实测出现过「class=荔枝龟背天牛、
     # confidence 缺失、1-4 项全无」，被下游误判成 0% 的无法判断）。逐项观察为空
     # 说明这一轮没说完，不是「图中无异常」，重问一次再下结论。
     for attempt in range(2):
         content, model = _vision_chat(
-            image_bytes, SYSTEM_PROMPT, "请识别这张荔枝病虫害照片。", temperature=0.1
+            image_bytes, SYSTEM_PROMPT, "请识别这张荔枝病虫害照片。", temperature=0.1,
+            purpose="first" if attempt == 0 else "first_retry",
+            request_id=request_id, call_log=call_log,
         )
         pest_class, confidence, evidence = _parse_vlm_content(content)
         if evidence:
@@ -503,7 +684,8 @@ def _parse_confirm_content(content: str) -> tuple[bool | None, str]:
 
 
 def _confirm_presence(
-    image_bytes: bytes, pest_class: str, model_used: str, evidence: str = ""
+    image_bytes: bytes, pest_class: str, model_used: str, evidence: str = "",
+    call_log: list | None = None, request_id: str | None = None,
 ) -> tuple[bool | None, str]:
     """单模型、不重试、短超时；返回 (present, reason)，None 表示复核不可用。"""
     info = PESTS.get(pest_class) or {}
@@ -516,6 +698,9 @@ def _confirm_presence(
             models=[model_used],
             retry=False,
             timeout=config.VISION_CONFIRM_TIMEOUT,
+            purpose="confirm",
+            request_id=request_id,
+            call_log=call_log,
         )
     except Exception as exc:
         logger.warning("二次确认调用失败（%s），保留首轮结果：%s", pest_class, exc)
@@ -530,6 +715,7 @@ def _confirm_presence(
 def _verify_prediction(
     image_bytes: bytes, pest_class: str, confidence: float,
     model_used: str, enabled: bool, evidence: str = "",
+    call_log: list | None = None, request_id: str | None = None,
 ) -> tuple[str, float, dict]:
     """对首轮病虫害结论做二次复核，返回 (类别, 置信度, 复核信息)。"""
     info = PESTS.get(pest_class) or {}
@@ -538,7 +724,10 @@ def _verify_prediction(
     if not enabled:
         return pest_class, confidence, {"status": "skipped", "reason": "disabled", "model": None}
 
-    present, reason = _confirm_presence(image_bytes, pest_class, model_used, evidence)
+    present, reason = _confirm_presence(
+        image_bytes, pest_class, model_used, evidence,
+        call_log=call_log, request_id=request_id,
+    )
     if present is False:
         logger.warning("二次确认未通过（%s）：%s，降级为无法判断", pest_class, reason[:80])
         return "无法判断", min(confidence, 0.3), {
@@ -631,25 +820,95 @@ def _mock_bbox(seed: str) -> list[int]:
 # ---------------------------------------------------------------------------
 # 对外入口
 # ---------------------------------------------------------------------------
+def combine_views(primary: dict, secondary: dict) -> dict:
+    """融合同一处病斑的两张照片（首拍 + 补拍）。
+
+    原则是保守：只有两张都给出明确结论时才互相加强，冲突不硬判，
+    两张都不明确就维持「无法判断」，并说明下一步该补拍什么。
+    """
+    def normalized(view: dict | None) -> tuple[str, float, bool]:
+        view = view or {}
+        cls = str(view.get("pest_class") or "无法判断")
+        conf = float(view.get("confidence") or 0)
+        actionable = cls != "无法判断" and conf >= LOW_CONFIDENCE
+        return cls, conf, actionable
+
+    pc, pconf, pa = normalized(primary)
+    sc, sconf, sa = normalized(secondary)
+
+    if pa and sa and pc == sc:
+        return {
+            "pest_class": pc,
+            "confidence": min(0.97, max(pconf, sconf) + 0.08),
+            "status": "agree",
+            "reason": f"两张照片都判断为「{pc}」，结论一致",
+        }
+    if pa and sa:
+        use_second = sconf > pconf
+        cls, conf = (sc, sconf) if use_second else (pc, pconf)
+        return {
+            "pest_class": cls,
+            "confidence": conf,
+            "status": "conflict",
+            "reason": (
+                f"两张照片结论不一致（{pc} / {sc}），先采用置信度更高的「{cls}」，"
+                "建议人工复核或换个角度再拍一张"
+            ),
+        }
+    if pa:
+        return {
+            "pest_class": pc, "confidence": pconf, "status": "first_only",
+            "reason": "补拍照片没有给出更明确的结论，保留首张结果",
+        }
+    if sa:
+        return {
+            "pest_class": sc, "confidence": sconf, "status": "second_decisive",
+            "reason": "首张不明确，补拍照片给出了明确结论",
+        }
+    return {
+        "pest_class": "无法判断",
+        "confidence": min(pconf, sconf, 0.3),
+        "status": "both_uncertain",
+        "reason": "两张照片都未看清典型症状，建议补拍叶背/果实特写，或请农技员现场确认",
+    }
+
+
 def recognize(image_bytes: bytes, plot_id: int | None = None,
               days_to_harvest: int | None = None) -> dict:
     """识别入口：真实 API 优先，失败或无配置时降级本地模拟。"""
     seed = hashlib.md5(image_bytes).hexdigest() if image_bytes else uuid.uuid4().hex
     provider = current_provider()
     bbox: list | None = None
+    request_id = uuid.uuid4().hex[:12]
+    call_log: list[dict] = []
 
+    # 图片只规范化一次，首轮 / 重问 / 复核复用同一份字节；
+    # 埋点里的 image_pixels 也就是真实发给模型的像素量。
+    model_bytes = prepare_image(image_bytes) if provider == "api" else image_bytes
     if provider == "api":
         try:
-            pest_class, confidence, model_used, evidence = _remote_recognize(image_bytes)
+            pest_class, confidence, model_used, evidence = _remote_recognize(
+                model_bytes, call_log=call_log, request_id=request_id,
+            )
             pest_class, confidence, verification = _verify_prediction(
-                image_bytes, pest_class, confidence, model_used, config.VISION_CONFIRM,
-                evidence,
+                model_bytes, pest_class, confidence, model_used, config.VISION_CONFIRM,
+                evidence, call_log=call_log, request_id=request_id,
             )
             source = f"{_provider_label()}:{model_used}"
             if verification["status"] == "rejected":
                 source += "#confirm_false"
             elif verification["status"] == "unavailable":
                 source += "#confirm_error"
+        except VisionBudgetExceeded as exc:
+            logger.warning("视觉调用额度已用完：%s", exc)
+            pest_class, confidence = "无法判断", 0.0
+            source = "budget_exceeded"
+            verification = {"status": "skipped", "reason": "budget_exceeded", "model": None}
+        except VisionCircuitOpen as exc:
+            logger.warning("视觉接口熔断中：%s", exc)
+            pest_class, confidence = "无法判断", 0.0
+            source = "circuit_open"
+            verification = {"status": "skipped", "reason": "circuit_open", "model": None}
         except Exception as exc:  # 云端不可用时要老实说不知道，不能随机猜一个病虫害
             logger.warning("云端识别失败（%s），返回无法判断：%s", ", ".join(_models_to_try()), exc)
             pest_class, confidence = "无法判断", 0.0
@@ -679,7 +938,15 @@ def recognize(image_bytes: bytes, plot_id: int | None = None,
         suggestion["warnings"].append(
             "二次确认未通过：图中未见知识库描述的典型症状，结果已降级为无法判断，请人工复核。"
         )
-    if source.startswith("cloud_failed"):
+    if source == "budget_exceeded":
+        suggestion["warnings"].append(
+            "今日云端识别额度已用完，本次未发起识别，请稍后再试或联系管理员。"
+        )
+    elif source == "circuit_open":
+        suggestion["warnings"].append(
+            "识别服务连续失败，已暂时停止调用云端，请稍后重试。"
+        )
+    elif source.startswith("cloud_failed"):
         suggestion["warnings"].append(
             "云端识别服务暂时不可用，本次没有给出结论，请检查网络后重新拍照识别。"
         )
@@ -689,6 +956,10 @@ def recognize(image_bytes: bytes, plot_id: int | None = None,
             "本次云端返回不完整，可能是调用被限流，请稍后重新识别。"
         )
     suggestion["verification"] = verification
+    usage = {
+        key: sum(call.get(key) or 0 for call in call_log)
+        for key in ("prompt_tokens", "completion_tokens", "total_tokens")
+    } if call_log else {}
     return {
         "pest_class": pest_class,
         "confidence": confidence,
@@ -697,6 +968,9 @@ def recognize(image_bytes: bytes, plot_id: int | None = None,
         "is_mock": source.startswith("mock"),
         "verification": verification,
         "suggestion": suggestion,
+        "request_id": request_id,
+        "calls": len(call_log),
+        "usage": usage,
     }
 
 

@@ -43,6 +43,7 @@ sys.path.insert(0, str(BASE_DIR))
 
 from backend import ai_service, config  # noqa: E402
 from backend.rules import PEST_CLASSES, PESTS  # noqa: E402
+from tools import vision_cache  # noqa: E402
 
 ABSTAIN = "无法判断"
 NON_TARGET = "非目标"
@@ -90,14 +91,26 @@ def load_cases(label_path: Path, image_dir: Path) -> tuple[list[tuple[Path, str]
     return cases, problems
 
 
-def evaluate(cases, conf_threshold: float, on_progress=None):
-    """逐张评测；on_progress(items) 每 5 张回调一次，长任务中断也不丢已跑结果。"""
+def evaluate(cases, conf_threshold: float, on_progress=None, use_cache: bool = True):
+    """逐张评测；on_progress(items) 每 5 张回调一次，长任务中断也不丢已跑结果。
+
+    use_cache=True 时按「图片 hash + 配置指纹」复用上次结果，同一配置重跑 0 调用。
+    """
     items = []
     for index, (path, label) in enumerate(cases, 1):
         start = time.perf_counter()
+        cache_hit = False
+        image_bytes = b""
         try:
-            result = ai_service.recognize(path.read_bytes())
-            error = ""
+            image_bytes = path.read_bytes()
+            cached = vision_cache.load(image_bytes, use_cache)
+            if cached is not None:
+                result, cache_hit = cached, True
+                error = ""
+            else:
+                result = ai_service.recognize(image_bytes)
+                vision_cache.save(image_bytes, result, use_cache)
+                error = ""
         except Exception as exc:  # 单张失败不中断，但要计入分母
             result = {"pest_class": ABSTAIN, "confidence": 0.0, "source": f"error:{type(exc).__name__}"}
             error = str(exc)[:200]
@@ -116,12 +129,14 @@ def evaluate(cases, conf_threshold: float, on_progress=None):
             "abstained": pred == ABSTAIN,
             "low_confidence": confidence < conf_threshold,
             "elapsed_s": round(elapsed, 2),
+            "cache_hit": cache_hit,
             "error": error,
         })
         mark = "✓" if correct else "✗"
         mock_tag = " [mock]" if str(result["source"]).startswith("mock") else ""
+        cache_tag = " [cache]" if cache_hit else ""
         print(f"[{index}/{len(cases)}] {mark} {path.name}: {label} → {pred} "
-              f"({confidence:.0%}, {elapsed:.1f}s){mock_tag}", flush=True)
+              f"({confidence:.0%}, {elapsed:.1f}s){mock_tag}{cache_tag}", flush=True)
         if on_progress and (index % 5 == 0 or index == len(cases)):
             on_progress(items)
     return items
@@ -303,6 +318,8 @@ def main() -> int:
                         help="只评测指定类别（可重复，支持别名）")
     parser.add_argument("--merge", action="store_true",
                         help="与上次 report.json 里未重跑的样本合并，报告覆盖全部样本")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="忽略本地识别缓存，强制重新调用模型（改提示词后建议加上）")
     args = parser.parse_args()
 
     image_dir = Path(args.dir)
@@ -375,9 +392,15 @@ def main() -> int:
             "items": merge_with_previous(done_items),
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"待评测 {len(cases)} 张，识别渠道 {provider}，低置信度阈值 {args.conf:.0%}\n")
-    items = merge_with_previous(evaluate(cases, args.conf, on_progress=checkpoint))
+    print(f"待评测 {len(cases)} 张，识别渠道 {provider}，低置信度阈值 {args.conf:.0%}"
+          f"{'，已关闭缓存' if args.no_cache else ''}\n")
+    items = merge_with_previous(
+        evaluate(cases, args.conf, on_progress=checkpoint, use_cache=not args.no_cache)
+    )
     summary = summarize(items, args.conf)
+    cache_hits = sum(1 for i in items if i.get("cache_hit"))
+    if cache_hits:
+        print(f"其中 {cache_hits}/{len(items)} 张命中本地缓存，未产生模型调用。")
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

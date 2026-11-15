@@ -14,8 +14,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
-from . import ai_service, config, crack, maturity, patrol, weather
+from . import ai_service, config, crack, maturity, patrol, photo_quality, weather
 from .db import get_conn, init_db, rows_to_dicts
 from .rules import (
     PESTICIDES, PESTICIDE_BY_CAS, PESTICIDE_BY_NAME, PESTS, build_suggestion,
@@ -618,12 +619,83 @@ def safety_status(plot_id: int, harvest_date: str | None = None):
 # ---------------------------------------------------------------------------
 # 病虫害识别
 # ---------------------------------------------------------------------------
+def _quality_blocked_result(quality: dict, days_to_harvest: int | None) -> dict:
+    """画质不合格：直接给重拍建议，不调用模型、不落库。"""
+    labels = "、".join(quality.get("labels") or []) or "画质不合格"
+    suggestion = build_suggestion("无法判断", 0.0, days_to_harvest)
+    suggestion["text"] = (
+        f"这张照片{labels}，先别急着识别。{quality.get('advice') or '请重新拍摄。'}"
+    )
+    suggestion["warnings"] = ["为避免误判，本次没有调用云端识别，也没有计入识别记录。"]
+    return {
+        "id": None,
+        "blocked": True,
+        "quality": quality,
+        "pest_class": "无法判断",
+        "confidence": 0.0,
+        "bbox": None,
+        "source": "quality_blocked",
+        "is_mock": False,
+        "verification": {"status": "skipped", "reason": "quality_blocked", "model": None},
+        "suggestion": suggestion,
+        "request_id": None,
+        "calls": 0,
+        "usage": {},
+        "status": None,
+        "plot_id": None,
+        "patrol_id": None,
+    }
+
+
+def _merge_supplement(prior_id: int, result: dict, days_to_harvest: int | None) -> dict:
+    """把补拍结果与首张结论融合；首张不存在时保持补拍结果不变。"""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT detected_class, confidence, suggestion_json FROM recognitions WHERE id=?",
+            (prior_id,),
+        ).fetchone()
+    if not row:
+        return result
+    try:
+        prior_suggestion = json.loads(row["suggestion_json"] or "{}")
+    except (TypeError, ValueError):
+        prior_suggestion = {}
+    prior = {
+        "pest_class": row["detected_class"],
+        "confidence": row["confidence"],
+        "quality": prior_suggestion.get("photo_quality"),
+    }
+    secondary = {"pest_class": result["pest_class"], "confidence": result["confidence"]}
+    merged = ai_service.combine_views(prior, secondary)
+
+    suggestion = build_suggestion(merged["pest_class"], merged["confidence"], days_to_harvest)
+    if merged["status"] != "agree":
+        suggestion.setdefault("warnings", []).append(merged["reason"])
+    result["pest_class"] = merged["pest_class"]
+    result["confidence"] = merged["confidence"]
+    result["suggestion"] = suggestion
+    result["supplement_of"] = prior_id
+    result["views"] = {
+        "status": merged["status"],
+        "reason": merged["reason"],
+        "primary": {
+            "pest_class": prior["pest_class"],
+            "confidence": prior["confidence"],
+            "quality": prior.get("quality"),
+        },
+        "secondary": secondary,
+    }
+    return result
+
+
 @app.post("/api/recognitions")
 async def create_recognition(
     file: UploadFile = File(...),
     plot_id: int | None = Form(None),
     days_to_harvest: int | None = Form(None),
     patrol_id: str | None = Form(None),
+    force: bool = Form(False),
+    supplement_of: int | None = Form(None),
 ):
     data = await file.read()
     if not data:
@@ -631,10 +703,22 @@ async def create_recognition(
     suffix = Path(file.filename or "photo.jpg").suffix or ".jpg"
     if suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
         suffix = ".jpg"
-    url, _ = ai_service.save_image(data, suffix)
-    result = ai_service.recognize(data, plot_id, days_to_harvest)
+
+    quality = await run_in_threadpool(photo_quality.assess, data)
+    if config.PHOTO_QUALITY_ENABLED and not quality["ok"] and not force:
+        return _quality_blocked_result(quality, days_to_harvest)
+
+    # 识别链路内部是同步 httpx 调用（首轮最长 45s + 复核 12s），
+    # 直接跑在事件循环里会把 /api/todos、静态资源一起卡住；丢到线程池执行。
+    url, _ = await run_in_threadpool(ai_service.save_image, data, suffix)
+    result = await run_in_threadpool(ai_service.recognize, data, plot_id, days_to_harvest)
+    result["quality"] = quality
+
+    if supplement_of:
+        result = _merge_supplement(supplement_of, result, days_to_harvest)
 
     with get_conn() as conn:
+        result["suggestion"]["photo_quality"] = quality
         cur = conn.execute(
             "INSERT INTO recognitions(plot_id, user_id, image_url, detected_class, confidence, bbox, "
             "suggestion_text, suggestion_json, is_mock, patrol_id, created_at) "
@@ -1002,7 +1086,7 @@ async def upload_file(file: UploadFile = File(...)):
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in {".jpg", ".jpeg", ".png", ".webp"}:
         raise HTTPException(400, "仅支持 JPG / PNG / WEBP 图片")
-    url, path = ai_service.save_image(data, suffix)
+    url, path = await run_in_threadpool(ai_service.save_image, data, suffix)
     return {"url": url, "path": path}
 
 
@@ -1505,16 +1589,20 @@ def pest_heatmap():
 # ---------------------------------------------------------------------------
 # 页面
 # ---------------------------------------------------------------------------
+_NO_CACHE = {"Cache-Control": "no-cache, no-store, must-revalidate"}
+
+
 @app.get("/")
 def index():
-    return FileResponse(FRONTEND_DIR / "mobile.html")
+    # 演示/开发时改完前端能立刻生效，避免浏览器继续用旧的 mobile.js
+    return FileResponse(FRONTEND_DIR / "mobile.html", headers=_NO_CACHE)
 
 
 @app.get("/dashboard")
 def dashboard_page():
-    return FileResponse(FRONTEND_DIR / "dashboard.html")
+    return FileResponse(FRONTEND_DIR / "dashboard.html", headers=_NO_CACHE)
 
 
 @app.get("/trace")
 def trace_page():
-    return FileResponse(FRONTEND_DIR / "trace.html")
+    return FileResponse(FRONTEND_DIR / "trace.html", headers=_NO_CACHE)

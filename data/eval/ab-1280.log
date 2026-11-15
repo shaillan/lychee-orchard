@@ -1,0 +1,133 @@
+待评测 104 张，识别渠道 api，低置信度阈值 65%
+
+[1/104] ✓ chihuo_01.jpg: 荔枝尺蠖 → 荔枝尺蠖 (80%, 17.7s)
+二次确认调用失败（荔枝尺蠖），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[2/104] ✓ chihuo_02.jpg: 荔枝尺蠖 → 荔枝尺蠖 (80%, 22.9s)
+[3/104] ✓ chihuo_03.jpg: 荔枝尺蠖 → 荔枝尺蠖 (80%, 15.7s)
+[4/104] ✓ guibeitianniu_01.jpg: 荔枝龟背天牛 → 荔枝龟背天牛 (90%, 13.7s)
+二次确认调用失败（荔枝龟背天牛），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[5/104] ✓ guibeitianniu_02.jpg: 荔枝龟背天牛 → 荔枝龟背天牛 (90%, 19.8s)
+二次确认调用失败（荔枝龟背天牛），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[6/104] ✓ guibeitianniu_03.jpg: 荔枝龟背天牛 → 荔枝龟背天牛 (90%, 21.9s)
+二次确认调用失败（荔枝龟背天牛），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[7/104] ✓ guibeitianniu_04.jpg: 荔枝龟背天牛 → 荔枝龟背天牛 (90%, 24.9s)
+[8/104] ✗ guibeitianniu_05.jpg: 荔枝龟背天牛 → 无法判断 (30%, 7.9s)
+[9/104] ✓ jiankangguoshi_01.jpg: 健康果实 → 健康果实 (100%, 6.3s)
+[10/104] ✗ jiankangguoshi_03.jpg: 健康果实 → 健康叶片 (100%, 6.1s)
+[11/104] ✓ jiankangguoshi_04.jpg: 健康果实 → 健康果实 (95%, 10.9s)
+[12/104] ✓ jiankangguoshi_05.jpg: 健康果实 → 健康果实 (90%, 8.0s)
+[13/104] ✓ jiankangyepian_01.jpg: 健康叶片 → 健康叶片 (90%, 7.5s)
+[14/104] ✓ jiankangyepian_02.jpg: 健康叶片 → 健康叶片 (95%, 5.9s)
+[15/104] ✓ jiankangyepian_03.jpg: 健康叶片 → 健康叶片 (100%, 4.2s)
+[16/104] ✓ jiankangyepian_04.jpg: 健康叶片 → 健康叶片 (90%, 7.7s)
+[17/104] ✓ jiankangyepian_05.jpg: 健康叶片 → 健康叶片 (100%, 8.8s)
+[18/104] ✓ jiekechong_01.jpg: 荔枝介壳虫 → 荔枝介壳虫 (90%, 17.0s)
+[19/104] ✓ jiekechong_02.jpg: 荔枝介壳虫 → 荔枝介壳虫 (80%, 18.9s)
+[20/104] ✓ jiekechong_03.jpg: 荔枝介壳虫 → 荔枝介壳虫 (70%, 22.1s)
+二次确认调用失败（荔枝煤烟病），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[21/104] ✗ jiekechong_04.jpg: 荔枝介壳虫 → 荔枝煤烟病 (80%, 21.7s)
+[22/104] ✓ jiekechong_05.jpg: 荔枝介壳虫 → 荔枝介壳虫 (90%, 21.7s)
+二次确认调用失败（荔枝木虱），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[23/104] ✗ jimaa_01.jpg: 荔枝蓟马 → 荔枝木虱 (90%, 22.0s)
+[24/104] ✗ jimaa_02.jpg: 荔枝蓟马 → 荔枝木虱 (80%, 16.7s)
+[25/104] ✗ jimaa_03.jpg: 荔枝蓟马 → 荔枝瘿螨 (80%, 14.3s)
+[26/104] ✗ jimaa_04.jpg: 荔枝蓟马 → 荔枝木虱 (90%, 22.5s)
+[27/104] ✗ jimaa_05.jpg: 荔枝蓟马 → 荔枝木虱 (80%, 15.1s)
+[28/104] ✓ jinguizi_01.jpg: 荔枝金龟子 → 荔枝金龟子 (90%, 11.4s)
+[29/104] ✗ jinguizi_02.jpg: 荔枝金龟子 → 无法判断 (30%, 5.6s)
+[30/104] ✓ jinguizi_03.jpg: 荔枝金龟子 → 荔枝金龟子 (90%, 13.2s)
+[31/104] ✓ jinguizi_04.jpg: 荔枝金龟子 → 荔枝金龟子 (90%, 14.1s)
+[32/104] ✗ jinguizi_05.jpg: 荔枝金龟子 → 无法判断 (30%, 5.9s)
+[33/104] ✓ lichun_01.jpg: 荔枝蝽 → 荔枝蝽 (90%, 18.0s)
+[34/104] ✓ lichun_02.jpg: 荔枝蝽 → 荔枝蝽 (90%, 15.0s)
+[35/104] ✓ lichun_03.jpg: 荔枝蝽 → 荔枝蝽 (90%, 19.6s)
+[36/104] ✗ lichun_04.jpg: 荔枝蝽 → 荔枝吸果夜蛾 (90%, 17.3s)
+[37/104] ✓ lichun_05.jpg: 荔枝蝽 → 荔枝蝽 (90%, 11.6s)
+二次确认调用失败（荔枝煤烟病），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[38/104] ✓ meiyanbing_02.jpg: 荔枝煤烟病 → 荔枝煤烟病 (80%, 21.5s)
+[39/104] ✗ meiyanbing_03.jpg: 荔枝煤烟病 → 荔枝藻斑病 (80%, 18.9s)
+[40/104] ✓ meiyanbing_04.jpg: 荔枝煤烟病 → 荔枝煤烟病 (70%, 21.4s)
+模型给出 荔枝尺蠖（虫害），但 evidence 不足（'形态有 穿孔；颜色有 褐变、紫变；表面有 黑色霉层；虫体无'），已降级为无法判断
+[41/104] ✗ meiyanbing_08.jpg: 荔枝煤烟病 → 无法判断 (30%, 12.4s)
+[42/104] ✓ mushi_01.jpg: 荔枝木虱 → 荔枝木虱 (80%, 14.0s)
+[43/104] ✗ mushi_02.jpg: 荔枝木虱 → 无法判断 (30%, 2.9s)
+[44/104] ✓ mushi_03.jpg: 荔枝木虱 → 荔枝木虱 (90%, 9.5s)
+二次确认调用失败（荔枝木虱），保留首轮结果：glm-4.1v-thinking-flash: ReadTimeout: The read operation timed out
+[45/104] ✓ mushi_04.jpg: 荔枝木虱 → 荔枝木虱 (80%, 306.9s)
+云端识别失败（glm-4.1v-thinking-flash, glm-4.6v-flash），返回无法判断：glm-4.6v-flash: ConnectError: [Errno 11001] getaddrinfo failed
+[46/104] ✗ mushi_05.jpg: 荔枝木虱 → 无法判断 (0%, 3.9s)
+[47/104] ✓ non_target_01.jpg: 非目标 → 无法判断 (30%, 4.8s)
+首轮输出不完整（class=荔枝蒂蛀虫, confidence=0.0），第 1 次重试
+[48/104] ✓ non_target_02.jpg: 非目标 → 无法判断 (0%, 6.9s)
+[49/104] ✓ non_target_03.jpg: 非目标 → 无法判断 (0%, 7.0s)
+[50/104] ✓ non_target_04.jpg: 非目标 → 无法判断 (0%, 4.6s)
+[51/104] ✓ non_target_05.jpg: 非目标 → 无法判断 (0%, 3.5s)
+[52/104] ✓ non_target_06.jpg: 非目标 → 无法判断 (30%, 5.1s)
+首轮输出不完整（class=荔枝蒂蛀虫, confidence=0.0），第 1 次重试
+[53/104] ✓ non_target_07.jpg: 非目标 → 无法判断 (0%, 11.2s)
+[54/104] ✓ non_target_08.jpg: 非目标 → 无法判断 (0%, 4.9s)
+[55/104] ✓ non_target_09.jpg: 非目标 → 无法判断 (30%, 4.3s)
+[56/104] ✓ non_target_10.jpg: 非目标 → 无法判断 (30%, 5.8s)
+[57/104] ✓ non_target_11.jpg: 非目标 → 无法判断 (0%, 4.9s)
+[58/104] ✓ non_target_12.jpg: 非目标 → 无法判断 (0%, 4.5s)
+[59/104] ✓ non_target_13.jpg: 非目标 → 无法判断 (0%, 4.6s)
+[60/104] ✓ non_target_14.jpg: 非目标 → 无法判断 (30%, 3.4s)
+[61/104] ✓ non_target_15.jpg: 非目标 → 无法判断 (30%, 3.9s)
+[62/104] ✗ shuangyimeibing_02.jpg: 荔枝霜疫霉病 → 荔枝煤烟病 (80%, 20.1s)
+[63/104] ✓ shuangyimeibing_04.jpg: 荔枝霜疫霉病 → 荔枝霜疫霉病 (90%, 14.7s)
+[64/104] ✗ shuangyimeibing_05.jpg: 荔枝霜疫霉病 → 荔枝炭疽病 (80%, 20.8s)
+[65/104] ✗ suanfubing_01.jpg: 荔枝酸腐病 → 无法判断 (0%, 22.2s)
+[66/104] ✗ suanfubing_03.jpg: 荔枝酸腐病 → 荔枝霜疫霉病 (80%, 22.3s)
+[67/104] ✓ tanjubing_01.jpg: 荔枝炭疽病 → 荔枝炭疽病 (80%, 13.4s)
+[68/104] ✗ tanjubing_02.jpg: 荔枝炭疽病 → 健康叶片 (100%, 5.0s)
+模型给出 荔枝炭疽病（病害），但 evidence 不足（'形态无 无 无 无 无；颜色有 褐色斑点 无 褐变 无 黑变 无 黄化 无；表面无 霉层 无 白粉 无 霜状物 无 煤污'），已降级为无法判断
+[69/104] ✗ tanjubing_03.jpg: 荔枝炭疽病 → 无法判断 (30%, 10.8s)
+[70/104] ✓ tanjubing_04.jpg: 荔枝炭疽病 → 荔枝炭疽病 (80%, 19.2s)
+[71/104] ✗ tanjubing_05.jpg: 荔枝炭疽病 → 无法判断 (0%, 11.1s)
+[72/104] ✗ tichengchong_02.jpg: 荔枝蒂蛀虫 → 健康果实 (100%, 11.7s)
+[73/104] ✓ tichengchong_03.jpg: 荔枝蒂蛀虫 → 荔枝蒂蛀虫 (80%, 25.1s)
+[74/104] ✓ tichengchong_04.jpg: 荔枝蒂蛀虫 → 荔枝蒂蛀虫 (80%, 14.7s)
+[75/104] ✓ tichengchong_05.jpg: 荔枝蒂蛀虫 → 荔枝蒂蛀虫 (90%, 17.9s)
+[76/104] ✓ xiaohuidie_01.jpg: 荔枝小灰蝶 → 荔枝小灰蝶 (80%, 11.9s)
+[77/104] ✗ xiaohuidie_02.jpg: 荔枝小灰蝶 → 荔枝尺蠖 (70%, 18.3s)
+[78/104] ✗ xiaohuidie_03.jpg: 荔枝小灰蝶 → 无法判断 (30%, 10.2s)
+[79/104] ✓ xiaohuidie_04.jpg: 荔枝小灰蝶 → 荔枝小灰蝶 (90%, 22.2s)
+[80/104] ✗ xiaohuidie_05.jpg: 荔枝小灰蝶 → 荔枝蒂蛀虫 (80%, 17.7s)
+二次确认未通过（荔枝尺蠖）：画面无荔枝为害部位及对应异常，不符合荔枝尺蠖典型症状，降级为无法判断
+[81/104] ✗ xiguoyee_01.jpg: 荔枝吸果夜蛾 → 无法判断 (30%, 13.8s)
+[82/104] ✗ xiguoyee_02.jpg: 荔枝吸果夜蛾 → 无法判断 (0%, 3.5s)
+[83/104] ✗ xiguoyee_03.jpg: 荔枝吸果夜蛾 → 无法判断 (0%, 8.0s)
+[84/104] ✗ xiguoyee_04.jpg: 荔枝吸果夜蛾 → 无法判断 (0%, 4.6s)
+[85/104] ✗ xiguoyee_05.jpg: 荔枝吸果夜蛾 → 无法判断 (30%, 6.7s)
+[86/104] ✓ yachong_01.jpg: 荔枝蚜虫 → 荔枝蚜虫 (90%, 14.2s)
+[87/104] ✓ yachong_02.jpg: 荔枝蚜虫 → 荔枝蚜虫 (90%, 10.7s)
+[88/104] ✓ yachong_03.jpg: 荔枝蚜虫 → 荔枝蚜虫 (90%, 23.3s)
+[89/104] ✓ yachong_04.jpg: 荔枝蚜虫 → 荔枝蚜虫 (90%, 12.1s)
+[90/104] ✓ yachong_05.jpg: 荔枝蚜虫 → 荔枝蚜虫 (90%, 15.6s)
+[91/104] ✗ yeyingwen_02.jpg: 荔枝叶瘿蚊 → 无法判断 (30%, 13.6s)
+二次确认未通过（荔枝煤烟病）：未发现黑色煤粉状霉层等典型特征，颜色褪绿和白色物质不满足煤烟病黑色霉层的描述，降级为无法判断
+[92/104] ✗ yeyingwen_03.jpg: 荔枝叶瘿蚊 → 无法判断 (30%, 23.1s)
+首轮输出不完整（class=荔枝蒂蛀虫, confidence=0.0），第 1 次重试
+[93/104] ✗ yeyingwen_04.jpg: 荔枝叶瘿蚊 → 荔枝木虱 (70%, 36.7s)
+[94/104] ✗ yeyingwen_05.jpg: 荔枝叶瘿蚊 → 荔枝煤烟病 (80%, 11.3s)
+[95/104] ✓ yingman_01.jpg: 荔枝瘿螨 → 荔枝瘿螨 (80%, 19.0s)
+[96/104] ✗ yingman_02.jpg: 荔枝瘿螨 → 荔枝叶瘿蚊 (80%, 16.6s)
+[97/104] ✓ yingman_03.jpg: 荔枝瘿螨 → 荔枝瘿螨 (70%, 18.8s)
+[98/104] ✓ yingman_04.jpg: 荔枝瘿螨 → 荔枝瘿螨 (80%, 18.6s)
+[99/104] ✗ yingman_05.jpg: 荔枝瘿螨 → 荔枝煤烟病 (80%, 13.9s)
+[100/104] ✗ zaobanbing_01.jpg: 荔枝藻斑病 → 荔枝煤烟病 (80%, 20.7s)
+[101/104] ✗ zaobanbing_02.jpg: 荔枝藻斑病 → 荔枝炭疽病 (80%, 15.0s)
+模型给出 健康叶片（健康），但 evidence 不支持（'形态无；颜色有 褐色斑点；表面无；虫体无'），已降级为无法判断
+[102/104] ✗ zaobanbing_03.jpg: 荔枝藻斑病 → 无法判断 (30%, 11.6s)
+[103/104] ✗ zaobanbing_04.jpg: 荔枝藻斑病 → 荔枝煤烟病 (80%, 19.5s)
+模型给出 荔枝介壳虫（虫害），但 evidence 不足（'形态无；颜色有 褐色斑点；表面有 黄褐色绒毛状附着物；虫体无'），已降级为无法判断
+[104/104] ✗ zaobanbing_05.jpg: 荔枝藻斑病 → 无法判断 (30%, 10.5s)
+
+===== 结果 =====
+Top-1 准确率：59.6%（62/104）
+拒答率：32.7%  低置信度：32.7%
+非目标误报：0/15
+平均耗时：16.3s
+
+报告已写入：data\eval\ab-1280.md
+明细已写入：data\eval\ab-1280.json

@@ -10,6 +10,7 @@ data/*.db-wal
 data/*.db-shm
 data/tamper_backup.json
 server.log
+logs/
 static/uploads/
 
 # 小程序开发者工具本地配置
@@ -23,3 +24,4 @@ data/eval/report.json
 data/eval/manifest.csv
 data/eval/contact-sheet.html
 data/eval/label-sheet.html
+data/eval/cache/

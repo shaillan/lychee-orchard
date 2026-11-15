@@ -79,6 +79,43 @@ VISION_CONFIRM = os.environ.get("VISION_CONFIRM", "1").strip().lower() not in (
 )
 VISION_CONFIRM_TIMEOUT = _env_float("VISION_CONFIRM_TIMEOUT", 12.0)
 
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(float(os.environ.get(name, str(default)).strip()))
+    except ValueError:
+        return default
+
+# 送云端前把图片规范化：长边上限（0 = 原样发送）与 JPEG 质量。
+# 客户端已把拍照压到长边 1080，这里再收到 896，单张像素约降 31%；
+# 首轮 / 重问 / 复核共用同一份字节，落盘保存的仍是原图。
+# 若小目标（蓟马、瘿螨）识别回归，先调到 960 / 1024 或设 0 关闭。
+VISION_MAX_SIDE = max(0, _env_int("VISION_MAX_SIDE", 896))
+VISION_JPEG_QUALITY = min(95, max(40, _env_int("VISION_JPEG_QUALITY", 72)))
+
+# 拍摄质量门控：明显失焦/过暗/过小的照片先提示重拍，不发起云端识别。
+# 前端可传 force=true 跳过；关闭后所有照片都会照常送模型。
+PHOTO_QUALITY_ENABLED = os.environ.get("PHOTO_QUALITY_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+
+# 成本控制：并发上限、每日调用额度、熔断。0 表示不限/关闭。
+# 免费档限流频繁，突发流量全部打到上游只会换来更多 429 和重试，
+# 所以这里用信号量把并发压在能稳定拿到结果的范围内。
+VISION_MAX_CONCURRENCY = max(1, _env_int("VISION_MAX_CONCURRENCY", 3))
+VISION_DAILY_CALL_LIMIT = max(0, _env_int("VISION_DAILY_CALL_LIMIT", 0))
+VISION_BREAKER_FAILS = max(0, _env_int("VISION_BREAKER_FAILS", 5))
+VISION_BREAKER_COOLDOWN = _env_float("VISION_BREAKER_COOLDOWN", 120.0)
+
+# 每次视觉调用的成本埋点（JSONL），用于统计调用次数 / 图片像素 / token。
+VISION_METRICS = os.environ.get("VISION_METRICS", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+VISION_METRICS_LOG = (
+    os.environ.get("VISION_METRICS_LOG", "").strip()
+    or str(BASE_DIR / "logs" / "vision_calls.jsonl")
+)
+
 # 自定义视觉 API（约定：POST {image_base64, plot_id} -> {class, confidence, bbox}）
 # 变量名与云端 VISION_API_KEY 分开，否则 auto 模式会把自定义接口误判成云端
 VISION_CUSTOM_URL = os.environ.get("VISION_CUSTOM_URL", "").strip()

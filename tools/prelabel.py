@@ -34,6 +34,7 @@ sys.path.insert(0, str(BASE_DIR))
 
 from backend import ai_service  # noqa: E402
 from backend.rules import PESTS  # noqa: E402
+from tools import vision_cache  # noqa: E402
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 FIELDS = ["file", "label", "model_guess", "model_confidence", "model_source"]
@@ -68,6 +69,8 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="最多处理多少张（0 = 全部）")
     parser.add_argument("--force", action="store_true", help="重新预标已有 model_guess 的图片")
     parser.add_argument("--allow-mock", action="store_true", help="允许本地模拟模式（结果无意义）")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="忽略本地识别缓存，强制重新调用模型")
     args = parser.parse_args()
 
     image_dir = Path(args.dir)
@@ -108,9 +111,12 @@ def main() -> int:
 
     print(f"图片 {len(images)} 张，待预标注 {len(todo)} 张，识别渠道 {provider}")
     changed = 0
+    cache_hits = 0
     for index, image in enumerate(todo, 1):
         try:
-            result = ai_service.recognize(image.read_bytes())
+            image_bytes = image.read_bytes()
+            result, hit = vision_cache.recognize_cached(image_bytes, not args.no_cache)
+            cache_hits += int(hit)
         except Exception as exc:  # 单张失败不中断
             print(f"  [{index}/{len(todo)}] {image.name} 识别失败：{exc}")
             continue
@@ -120,14 +126,15 @@ def main() -> int:
         row["model_source"] = result["source"]
         changed += 1
         print(f"  [{index}/{len(todo)}] {image.name} → {result['pest_class']} "
-              f"({float(result['confidence']):.0%})")
+              f"({float(result['confidence']):.0%}){' [cache]' if hit else ''}")
         if index % 5 == 0:  # 定期落盘，长任务中断也不丢
             save_labels(label_path, rows)
 
     save_labels(label_path, rows)
 
     unlabelled = [r["file"] for r in rows if not (r.get("label") or "").strip()]
-    print(f"\n已写入 {label_path}（本次更新 {changed} 条）")
+    cache_note = f"，其中 {cache_hits} 张命中缓存" if cache_hits else ""
+    print(f"\n已写入 {label_path}（本次更新 {changed} 条{cache_note}）")
     if unlabelled:
         print(f"还有 {len(unlabelled)} 条没有人工 label，直接采用模型结果的话把 model_guess 抄到 label 即可：")
         for name in unlabelled[:10]:
