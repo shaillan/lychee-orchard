@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租户管理 · 智慧果园管家</title>
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f4f7f4; color:#1d2a22; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { color:#1f6f4a; font-size:24px; margin:0 0 6px; }
+  .sub { color:#6b7a70; font-size:13px; margin-bottom:22px; }
+  .card { background:#fff; border-radius:14px; padding:18px; margin-bottom:16px; box-shadow:0 6px 22px rgba(31,111,74,.08); }
+  label { display:block; font-size:12px; color:#506158; margin:10px 0 4px; }
+  input { width:100%; box-sizing:border-box; padding:10px; border:1px solid #d7e2db; border-radius:8px; font-size:14px; }
+  button { margin-top:12px; padding:10px 16px; border:0; border-radius:8px; background:#2f7d4f; color:#fff; font-weight:600; cursor:pointer; }
+  button.ghost { background:#e8f2ec; color:#1f6f4a; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:9px 6px; border-bottom:1px solid #eef3ef; }
+  .muted { color:#7a8a80; font-size:12px; }
+  .err { color:#b42318; font-size:13px; min-height:18px; }
+  .ok { color:#1f6f4a; font-size:13px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:160px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>租户管理</h1>
+  <div class="sub">JWT 管理端：查看租户、开通新租户。默认关闭鉴权时也可用于本地验收。</div>
+
+  <div class="card" id="loginCard">
+    <div class="row">
+      <div><label>租户</label><input id="tenant" value="default"></div>
+      <div><label>管理员用户名</label><input id="username" placeholder="admin"></div>
+      <div><label>密码</label><input id="password" type="password"></div>
+    </div>
+    <button onclick="login()">登录</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div class="card" id="panel" style="display:none">
+    <div class="row">
+      <div><label>新租户标识</label><input id="newTenant" placeholder="farm-a"></div>
+      <div><label>初始化演示数据</label>
+        <select id="seedDemo" style="width:100%;padding:10px;border:1px solid #d7e2db;border-radius:8px">
+          <option value="false">否</option>
+          <option value="true">是</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="createTenant()">开通租户</button>
+    <button class="ghost" onclick="logout()">退出</button>
+    <div class="err" id="msg"></div>
+    <table style="margin-top:14px">
+      <thead><tr><th>租户</th><th>数据库</th><th>类型</th></tr></thead>
+      <tbody id="tenantRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const TOKEN_KEY = 'lo_admin_token';
+const TENANT_KEY = 'lo_admin_tenant';
+
+function token() { return localStorage.getItem(TOKEN_KEY) || ''; }
+
+function headers() {
+  const h = { 'Content-Type': 'application/json' };
+  if (token()) h.Authorization = 'Bearer ' + token();
+  return h;
+}
+
+async function readError(r) {
+  try {
+    const d = await r.json();
+    return (d && (d.detail || d.message)) || ('HTTP ' + r.status);
+  } catch (e) { return 'HTTP ' + r.status; }
+}
+
+async function login() {
+  const body = {
+    tenant_id: document.getElementById('tenant').value.trim() || 'default',
+    username: document.getElementById('username').value.trim(),
+    password: document.getElementById('password').value
+  };
+  const r = await fetch('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  if (!r.ok) { document.getElementById('loginErr').textContent = await readError(r); return; }
+  const data = await r.json();
+  localStorage.setItem(TOKEN_KEY, data.access_token);
+  localStorage.setItem(TENANT_KEY, data.tenant_id);
+  document.getElementById('loginErr').textContent = '';
+  document.getElementById('loginCard').style.display = 'none';
+  document.getElementById('panel').style.display = 'block';
+  loadTenants();
+}
+
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TENANT_KEY);
+  location.reload();
+}
+
+async function loadTenants() {
+  const r = await fetch('/api/admin/tenants', { headers: headers() });
+  const msg = document.getElementById('msg');
+  if (!r.ok) { msg.textContent = await readError(r); return; }
+  const rows = (await r.json()).tenants || [];
+  document.getElementById('tenantRows').innerHTML = rows.map(t =>
+    `<tr><td>${t.tenant_id}</td><td class="muted">${t.db}</td>
+     <td>${t.is_default ? '默认' : '普通'}</td></tr>`).join('');
+}
+
+async function createTenant() {
+  const tenant = document.getElementById('newTenant').value.trim();
+  if (!tenant) { document.getElementById('msg').textContent = '请输入租户标识'; return; }
+  const r = await fetch('/api/admin/tenants', {
+    method: 'POST', headers: headers(),
+    body: JSON.stringify({
+      tenant_id: tenant,
+      seed_demo: document.getElementById('seedDemo').value === 'true'
+    })
+  });
+  const msg = document.getElementById('msg');
+  if (!r.ok) { msg.className = 'err'; msg.textContent = await readError(r); return; }
+  msg.className = 'ok';
+  msg.textContent = '已开通 ' + tenant;
+  document.getElementById('newTenant').value = '';
+  loadTenants();
+}
+
+if (token()) {
+  document.getElementById('loginCard').style.display = 'none';
+  document.getElementById('panel').style.display = 'block';
+  loadTenants();
+}
+</script>
+</body>
+</html>

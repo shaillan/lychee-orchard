@@ -13,7 +13,7 @@
 | 赛道要求 | 实现 |
 |---|---|
 | 果园电子档案 | 地块分区 / 农事记录 / 用药台账 / 产量趋势（小程序「我的果园」+ 地块详情） |
-| 病虫害拍照识别 | 拍照压缩上传 → 视觉大模型识别 → 规则库生成防治建议 + 安全间隔期校验；识别后可「按建议用药 / 人工清除 / 误判 / 忽略」→ 自动写台账并销项（处置闭环）；判为误判时可回填真实类别，形成可导出的纠错样本；识别记录页可回看并补处置 |
+| 病虫害拍照识别 | 拍照压缩上传 → **画质门控（拍糊/过暗先提示重拍，不硬猜）** → 视觉大模型识别 → 规则库生成防治建议 + 安全间隔期校验；结论不确定时可**补拍叶背/果实并与首张证据融合**；识别后可「按建议用药 / 人工清除 / 误判 / 忽略」→ 自动写台账并销项（处置闭环）；判为误判时可回填真实类别，形成可导出的纠错样本；识别记录页可回看并补处置 |
 | 品质溯源 | 一物一码（批次码 + 二维码），扫码展示「种植—管护—销售」三段式 + 哈希存证链；可打印批次质量合格证 |
 | 农事数据看板 | 产量趋势 / 用药堆叠 / 虫害周趋势 / 虫害热力图 + 安全间隔期拦截警示 + 用药合规明细表（可导出 CSV） |
 
@@ -27,8 +27,8 @@ python run.py
 
 | 地址 | 说明 |
 |---|---|
-| http://127.0.0.1:8000 | 果农端 H5（与小程序同版式：今日待办 / 我的果园 / 地块档案 / 拍照识别 / 快速填报 / 批次二维码 / 知识库 / 品质溯源） |
-| http://127.0.0.1:8000/dashboard | 农事数据看板（产量 / 用药 / 虫害） |
+| http://127.0.0.1:8000 | 果农端 H5（与小程序同版式：今日待办 / 我的果园 / 地块档案 / 拍照识别 / 快速填报 / 批次二维码 / 知识库 / 品质溯源，首页入口可进移动版农事看板） |
+| http://127.0.0.1:8000/dashboard | 农事数据看板（桌面版：产量 / 用药 / 虫害 + 合规明细 + 热力图） |
 | http://127.0.0.1:8000/trace | 品质溯源（扫码或输码，含批次二维码） |
 | http://127.0.0.1:8000/docs | FastAPI 接口文档 |
 
@@ -100,6 +100,18 @@ VISION_PROVIDER=auto
 >
 > 调用成本：健康 / 无法判断仍是 1 次调用；病虫害多 1 次（约 +2s），只复用首轮成功的模型、不重试、12s 超时。
 > `VISION_CONFIRM=0` 可关闭二次确认，`VISION_CONFIRM_TIMEOUT` 调整复核超时。
+>
+> 图片在送云端前会统一纠正 EXIF 方向、转 JPEG，并把长边收到 896（`VISION_MAX_SIDE`，设 0 关闭；
+> `VISION_JPEG_QUALITY` 默认 72）。实测 104 张评测集平均每张约 1.63 次调用、9.1s 中位延迟、
+> 69 万像素中位；每次 HTTP 调用会写一行 JSONL 到 `logs/vision_calls.jsonl`（`VISION_METRICS=0` 关闭）。
+> 另有并发上限 `VISION_MAX_CONCURRENCY=3`、每日额度 `VISION_DAILY_CALL_LIMIT`、连续失败熔断
+> `VISION_BREAKER_FAILS` / `VISION_BREAKER_COOLDOWN` 三组成本开关，默认值即安全值。
+>
+> **拍摄质量门控 + 引导补拍**：上传后先检查清晰度（高频能量）、亮度、对比度与分辨率
+> （`backend/photo_quality.py`），明显失焦 / 过暗 / 过小的照片直接提示重拍，**不发起云端识别、不计入识别记录**；
+> 用户仍可点「仍然识别」以 `force=true` 跳过。结果为「无法判断」或置信度低于 65% 时，页面提示补拍叶背 / 果实特写，
+> 补拍请求带 `supplement_of`，后端 `combine_views()` 融合两张证据：结论一致时置信度 +8%，
+> 冲突时保留较高置信度并提示人工复核，两张都不明确才维持拒答。`PHOTO_QUALITY_ENABLED=0` 可关闭门控。
 >
 > 知识库（`backend/rules.py` 的 `PESTS`）每个类别除症状 / 时机 / 备注外，还带
 > `aliases`（别名，统一启发式归一）、`host_parts`（危害部位）、`differential`（易混淆类别 + 鉴别要点）、
@@ -268,8 +280,9 @@ python tools/hash_chain_demo.py restore
    输入「距采收 5 天」会看到安全间隔期过滤药剂的告警；系统会高亮建议处置并说明理由
    （如「距采收 5 天，药剂来不及过间隔期 → 建议人工清除」）；点「按建议用药」自动写用药台账并回链本次识别，
    待办里的「未处置识别」随之销项；也可选「人工清除 / 误判 / 忽略」。
-3. **品质溯源** — 「批次二维码」生成/展示二维码 → 扫码或输入 `LZ-P03-20260702-0001`（已放行）
+3. **品质溯源** — 「批次二维码」生成/展示二维码 → 点「扫一扫」对准二维码，或输入 `LZ-P03-20260702-0001`（已放行）
    与 `LZ-P01-20260708-0002`（已拦截），对比三段式溯源与哈希存证链；存证链旁显示「链校验通过 · N 条」。
+   H5 扫码用本地 `jsQR` 解码：相机可用时实时扫；`http://局域网IP` 或相机被拒时自动退化为「拍照 / 相册选图」，仍可手动输码。
    可选加分演示：改一条存证原文 → 刷新页面 → 徽章变红并指出第几条被篡改。
    再点「打印合格证」→ 打印预览里只有一页合格证；拦截批次带红色「已拦截 · 不得销售」。
 4. **数据看板** — 打开 `/dashboard`：产量趋势、用药堆叠、虫害趋势、虫害热力图与拦截警示卡片；
@@ -290,37 +303,112 @@ lychee-orchard/
 ├── requirements.txt
 ├── .env.example            # AI Key / 二维码地址配置模板
 ├── backend/
-│   ├── main.py             # FastAPI 路由（档案/识别/溯源/二维码/看板）
+│   ├── main.py             # 应用装配 + 识别/上传/二维码/指标/页面
 │   ├── config.py           # .env + 环境变量
 │   ├── db.py               # SQLite 建表与连接
+│   ├── schemas.py          # HTTP 请求模型
 │   ├── rules.py            # 农药库 + 病虫害知识库 + 防治建议规则引擎
 │   ├── ai_service.py       # Qwen-VL / 自定义 API / 本地模拟三级识别
+│   ├── photo_quality.py    # 拍摄质量门控（清晰度/亮度/对比度/分辨率）
 │   ├── traceability.py     # 批次编码 + 哈希链存证
 │   ├── weather.py          # Open-Meteo 天气 → 霜疫霉病风险 / 裂果取数（缓存 + 静默降级）
 │   ├── maturity.py         # 采收窗口 + 物候期（纯日历规则）
 │   ├── crack.py            # 裂果风险（久旱转雨 + 品种敏感度 + 物候期）
 │   ├── patrol.py           # 巡园报告聚合（纯函数）
+│   ├── observability.py    # 进程内指标：HTTP / 视觉调用 / Agent 轨迹
+│   ├── auth.py             # JWT / X-API-Key 鉴权（默认关闭）
+│   ├── tenancy.py          # 租户上下文（database-per-tenant）
+│   ├── rate_limit.py       # 进程内滑动窗口限流
+│   ├── idempotency.py      # Idempotency-Key 去重
+│   ├── tracing.py          # 可选 OpenTelemetry span
+│   ├── errors.py           # 统一错误信封：code / message / detail / request_id
+│   ├── routers/            # HTTP 路由：地块/用药/批次/待办/看板/巡园 + Agent
+│   ├── services/           # 业务服务：安全/识别/批次/待办/看板/提案/巡园任务
+│   ├── repositories/       # SQL 数据访问：plots/recognitions/batches/agent...
+│   ├── agent/              # 受控 Agent：工具注册、JSON/原生规划、安全门、提案
 │   └── seed.py             # 演示种子数据
 ├── miniprogram/            # 微信小程序（果农端）
-│   ├── pages/todo|plots|plot|scan|form|trace|batches|kb|kb-detail/
+│   ├── pages/todo|plots|plot|scan|form|trace|batches|kb|kb-detail|login/
 │   └── utils/config.js     # 后端地址（真机预览改这里）
 │       utils/font.js       # 大字模式偏好（本地存储）
 ├── frontend/
 │   ├── mobile.html         # H5 果农端外壳（9 个视图 + 底部 tabBar）
 │   ├── css/mobile.css      # 果农端设计系统（与 app.wxss 同一套绿色规范）
 │   ├── js/mobile.js        # H5 路由与 9 个页面逻辑（与小程序逐页对应）
+│   ├── js/vendor/jsQR.js   # 本地二维码解码（Apache-2.0，仅扫一扫时按需加载）
 │   ├── dashboard.html      # 数据看板（ECharts）
+│   ├── admin.html          # 租户管理（登录 / 开通 / 列表）
 │   ├── trace.html          # 品质溯源页（含二维码）
 │   └── css/app.css         # 看板 / 溯源页样式
 ├── tools/
 │   ├── hash_chain_demo.py  # 哈希链篡改 / 还原演示
 │   ├── fetch_eval_images.py # 评测集图片自动抓取（iNaturalist + 图搜，生成核对页）
 │   ├── prelabel.py         # 评测集批量预标注（模型先打标，人工改错）
-│   └── eval_vision.py      # 识别评测：准确率 / 分类召回 / 混淆 / 拒答
+│   ├── eval_vision.py      # 识别评测：准确率 / 分类召回 / 混淆 / 拒答
+│   ├── calibrate_vision.py # 置信度校准：ECE / risk-coverage / 分类召回
+│   ├── make_token.py       # 生成演示 JWT
+│   ├── create_user.py      # 创建租户用户（交互输入密码）
+│   └── eval_agent.py       # 诊断 Agent 轨迹评测：工具 / 参数 / 安全 / 回退
+├── migrations/             # Alembic baseline（SQLite/Postgres 共用定义）
+├── alembic.ini
 ├── static/                 # echarts.min.js + 上传图片
 └── data/
     ├── orchard.db          # SQLite 数据库文件（自动生成）
     └── eval/               # 评测集（图片与 labels.csv 仅本地，不进仓库）
+```
+
+## 鉴权与多租户
+
+默认 `AUTH_ENABLED=0`，本地演示零配置。打开后：
+
+- 业务接口需要 `Authorization: Bearer <JWT>`；
+- JWT 的 `tenant_id` 决定使用哪个数据库：`data/orchard.db`（default）或 `data/tenants/<tenant>.db`；
+- 采用 database-per-tenant，物理隔离，避免漏加 `tenant_id` 造成越权；
+- 溯源、知识库、健康检查保持公开；非默认租户的二维码会带 `&tenant=`；
+- 管理接口也兼容 `X-API-Key`；
+- 管理员可 `GET/POST /api/admin/tenants` 查看/开通租户。
+
+```bash
+# 创建用户（密码交互输入，不进 shell history）
+E:/python.exe tools/create_user.py --tenant default --username farmer --role farmer
+
+# 登录拿 access + refresh
+curl -X POST http://127.0.0.1:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id":"default","username":"farmer","password":"..."}'
+
+# 管理员开通租户（可 seed_demo=true 写入演示数据）
+curl -X POST http://127.0.0.1:8000/api/admin/tenants \
+  -H "Authorization: Bearer <admin-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id":"farm-a","seed_demo":false}'
+```
+
+浏览器打开 `http://127.0.0.1:8000/admin` 可登录并管理租户；H5 果农端会自动弹出登录框并自动刷新 token，小程序有独立登录页，看板也会在 401 时提示登录。
+
+设计、限制和 Postgres 迁移路径见 [docs/tenancy.md](docs/tenancy.md)、[docs/postgres-migration.md](docs/postgres-migration.md)。
+
+## 生产化细节
+
+- **上传校验**：不信任文件名和 `Content-Type`，检查 magic bytes、Pillow 解码、边长与总像素；默认单张 10MB、最长边 12000px、总像素 40MP，超出直接 400。
+- **游标分页**：识别记录、农事记录、用药记录支持 `before_id`，响应头返回 `X-Next-Cursor`，响应体仍是数组，旧前端不用改。
+- **提示词版本**：视觉与 Agent 各有一个版本号（`backend/prompt_versions.py`），写入调用日志、Agent trace 和响应；改提示词时能对应到评测结果。
+- **置信度校准**：`tools/calibrate_vision.py` 读取评测 JSON，输出 ECE、risk–coverage 和分类别召回，帮助选择拒答阈值，而不是只盯 Top-1。
+- **错误与健康检查**：统一错误信封 `{code,message,detail,request_id}`；`/healthz`、`/readyz` 可直接接探针。
+- **限流**：上传、识别、巡园 job、Agent 诊断按「租户 + IP + 路径」滑动窗口限流，默认 60 次/分钟，超限返回 429 + `Retry-After`。
+- **幂等**：三个写接口支持 `Idempotency-Key`，重复提交返回第一次结果，内容不一致返回 409。
+- **链路追踪**：`OTEL_ENABLED=1` 时输出 HTTP / 视觉调用 / Agent 工具 span，默认关闭。
+- **迁移**：`migrations/` 是 Alembic baseline，和 `backend/db.py` 共用 schema 定义；`DATABASE_URL=sqlite:///... alembic upgrade head` 可从空库建表，Postgres 方言会把 `AUTOINCREMENT/PRAGMA` 换成标准写法。
+
+```bash
+E:/python.exe tools/calibrate_vision.py \
+  --input data/eval/ab-896.json \
+  --out data/eval/calibration-896.md \
+  --json data/eval/calibration-896.json
+
+# 空库建表 / 回滚
+DATABASE_URL=sqlite:///data/orchard.db E:/python.exe -m alembic upgrade head
+DATABASE_URL=sqlite:///data/orchard.db E:/python.exe -m alembic downgrade base
 ```
 
 ## 关键设计决策
@@ -331,6 +419,69 @@ lychee-orchard/
 2. **安全间隔期自动驱动放行**：批次创建时校验该地块全部用药记录，未过间隔期的批次状态为 `blocked`，不生成销售溯源码。
 3. **哈希链存证**：批次关键节点（种植/管护/销售）写入追加式哈希日志，每条携带上一条哈希；原文一并入库，校验时逐条重算，改任一条即断链并可定位到记录 ID。
 4. **能砍则砍**：不引入时序库、消息队列、区块链；单库 + 单进程即可完整演示。
+
+## 诊断 Agent（工具层）
+
+在识别流水线之外增加了一层可审计的受控 Agent：
+
+- 7 个强类型工具：识别记录、知识检索、药剂、安全间隔期、天气、历史识别、用药提案；
+- JSON-action 规划 + 最多 5 步 + 参数校验 + 超时 + 连续失败回退；
+- 可选原生 tool calling：`AGENT_PLANNER_PROTOCOL=native`，适配器把 `tool_calls` 归一成内部 action，JSON 模式仍可回退；
+- 代码安全门决定 `recommended_action`，模型只负责选工具和解释；
+- 写操作只生成待确认提案，不直接落库；
+- 提案可查看、确认、拒绝；确认时重新校验安全间隔期，重复确认幂等；
+- 每次运行写 `logs/agent_traces.jsonl`，并把摘要/步骤落到 `agent_runs` / `agent_steps`；
+- 响应里的 `planner.prompt_version` 与 trace 的 `run_start.extra.prompt_version` 可定位提示词版本；
+- 无 Key、限流或模型不支持纯文本时，自动回退到规则引擎，接口仍返回结构化答案。
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/agent/diagnose \
+  -H "Content-Type: application/json" \
+  -d '{"recognition_id":1,"days_to_harvest":5,"include_trace":true}'
+
+# 查看运行轨迹
+curl -s http://127.0.0.1:8000/api/agent/runs/<trace_id>
+
+# 确认用药提案（AUTH_ENABLED=1 时需要 X-API-Key）
+curl -s -X POST http://127.0.0.1:8000/api/agent/proposals/<proposal_id>/confirm \
+  -H "Content-Type: application/json" -d '{"actor":"果农"}'
+
+# 轨迹评测（不访问外网）
+E:/python.exe tools/eval_agent.py --planner mock --fail-on-safety-violation
+```
+
+巡园长任务也支持异步：
+
+```bash
+# 提交多张照片，立即返回 job_id
+curl -s -X POST http://127.0.0.1:8000/api/patrol/jobs \
+  -F "files=@a.jpg" -F "files=@b.jpg" -F "plot_id=1" -F "force=true"
+
+# 轮询或订阅 SSE
+curl -s http://127.0.0.1:8000/api/patrol/jobs/<job_id>
+curl -N http://127.0.0.1:8000/api/patrol/jobs/<job_id>/events
+```
+
+设计与评测口径见 [docs/agent-design.md](docs/agent-design.md)。
+
+## 可观测性
+
+- 每个 HTTP 响应带 `X-Request-ID`；Agent 轨迹沿用同一个 ID，便于把请求、工具调用、模型调用串起来；
+- `GET /metrics` 输出 Prometheus 文本：HTTP 请求量/延迟、视觉调用、token、Agent 工具调用与回退；
+- `GET /api/admin/usage?days=7` 汇总视觉调用与 Agent 轨迹：调用数、token、延迟 p95、工具分布、回退次数；
+- 视觉与 Agent 的 JSONL 仍在 `logs/vision_calls.jsonl`、`logs/agent_traces.jsonl`；
+- `/healthz` 存活探针，`/readyz` 检查 SQLite 可用性；
+- 统一错误信封：`{code, message, detail, request_id}`，保留旧 `detail` 字段兼容前端；
+- 可选鉴权：`AUTH_ENABLED=1` + `ADMIN_API_KEY`，保护 `/metrics`、`/api/admin/usage` 和提案确认。
+
+```bash
+curl -s http://127.0.0.1:8000/metrics | head
+curl -s http://127.0.0.1:8000/api/admin/usage?days=7
+```
+
+说明：指标保存在单进程内，适合当前单 worker 演示；多 worker 部署应换成 Prometheus client / OTLP。指标按事件出现，未发生视觉调用或 Agent 运行时对应 series 不会出现。
+
+CI 在 `.github/workflows/ci.yml`：Python 全量测试 + JS 语法检查 + Agent mock 评测，不依赖 Docker。
 
 ## 常见问题
 

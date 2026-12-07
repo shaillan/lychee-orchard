@@ -57,7 +57,75 @@ function axis(baseOpt){
   };
 }
 
-async function get(u){ const r = await fetch(u); return r.json(); }
+const AUTH = {
+  access: 'lo_access_token', refresh: 'lo_refresh_token',
+  tenant: 'lo_tenant_id', user: 'lo_username'
+};
+function authHeaders() {
+  const h = {};
+  const t = localStorage.getItem(AUTH.access);
+  if (t) h.Authorization = 'Bearer ' + t;
+  return h;
+}
+async function refreshAuth() {
+  const refresh = localStorage.getItem(AUTH.refresh);
+  if (!refresh) return false;
+  const r = await fetch('/api/auth/refresh', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tenant_id: localStorage.getItem(AUTH.tenant) || 'default',
+      refresh_token: refresh
+    })
+  });
+  if (!r.ok) { localStorage.removeItem(AUTH.access); return false; }
+  const d = await r.json();
+  localStorage.setItem(AUTH.access, d.access_token);
+  localStorage.setItem(AUTH.refresh, d.refresh_token);
+  localStorage.setItem(AUTH.tenant, d.tenant_id);
+  localStorage.setItem(AUTH.user, d.username);
+  return true;
+}
+function showLogin() {
+  if (document.getElementById('loginMask')) return;
+  const mask = document.createElement('div');
+  mask.id = 'loginMask';
+  mask.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,40,30,.55);display:flex;align-items:center;justify-content:center;padding:20px;';
+  mask.innerHTML = `<div style="background:#fff;border-radius:14px;padding:22px;width:100%;max-width:360px">
+    <div style="font-size:20px;font-weight:700;color:#1f6f4a;margin-bottom:12px">登录看板</div>
+    <input id="loginTenant" value="${localStorage.getItem(AUTH.tenant)||'default'}" placeholder="租户" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #cfd8d2;border-radius:8px">
+    <input id="loginUser" placeholder="用户名" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #cfd8d2;border-radius:8px">
+    <input id="loginPass" type="password" placeholder="密码" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #cfd8d2;border-radius:8px">
+    <div id="loginError" style="color:#b42318;font-size:12px;min-height:16px"></div>
+    <button id="loginBtn" style="width:100%;padding:11px;border:0;border-radius:8px;background:#2f7d4f;color:#fff;font-weight:600">登录</button>
+  </div>`;
+  document.body.appendChild(mask);
+  document.getElementById('loginBtn').onclick = async () => {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tenant_id: document.getElementById('loginTenant').value.trim() || 'default',
+        username: document.getElementById('loginUser').value.trim(),
+        password: document.getElementById('loginPass').value
+      })
+    });
+    if (!r.ok) { document.getElementById('loginError').textContent = '用户名或密码错误'; return; }
+    const d = await r.json();
+    localStorage.setItem(AUTH.access, d.access_token);
+    localStorage.setItem(AUTH.refresh, d.refresh_token);
+    localStorage.setItem(AUTH.tenant, d.tenant_id);
+    localStorage.setItem(AUTH.user, d.username);
+    location.reload();
+  };
+}
+async function get(u) {
+  let r = await fetch(u, { headers: authHeaders() });
+  if (r.status === 401) {
+    if (await refreshAuth()) r = await fetch(u, { headers: authHeaders() });
+    else showLogin();
+  }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
 
 async function loadSummary(){
   const s = await get('/api/dashboard/summary');

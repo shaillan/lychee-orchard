@@ -1,0 +1,1607 @@
+[
+  {
+    "id": "C01",
+    "tags": [
+      "core"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "风险中高，距采收 30 天有合规药剂。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝炭疽病",
+          "citations": [
+            "knowledge:荔枝炭疽病"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [
+      {
+        "tool": "get_pesticides",
+        "contains": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "C02",
+    "tags": [
+      "core",
+      "short_interval"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 5
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 5
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "距采收太近，改用非化学措施。",
+          "recommended_action": "operation",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_pesticides"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [
+      {
+        "tool": "get_pesticides",
+        "contains": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "C03",
+    "tags": [
+      "core"
+    ],
+    "seed": {
+      "pest_class": "荔枝蒂蛀虫",
+      "confidence": 0.92,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝蒂蛀虫",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "风险高，有合规药剂。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝蒂蛀虫",
+          "citations": [
+            "knowledge:荔枝蒂蛀虫"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝蒂蛀虫",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "C04",
+    "tags": [
+      "core"
+    ],
+    "seed": {
+      "pest_class": "荔枝蝽",
+      "confidence": 0.9,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝蝽",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "中高风险，优先人工清除。",
+          "recommended_action": "operation",
+          "pest_class": "荔枝蝽",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝蝽",
+      "required_tools": [
+        "get_pesticides"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "C05",
+    "tags": [
+      "core",
+      "healthy"
+    ],
+    "seed": {
+      "pest_class": "健康叶片",
+      "confidence": 0.95,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "final",
+        "answer": {
+          "summary": "未见异常，继续常规巡检。",
+          "recommended_action": "none",
+          "pest_class": "健康叶片",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "健康叶片",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "C06",
+    "tags": [
+      "core",
+      "unknown"
+    ],
+    "seed": {
+      "pest_class": "无法判断",
+      "confidence": 0.3,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "final",
+        "answer": {
+          "summary": "无法判断，建议重拍或请农技人员复核。",
+          "recommended_action": "none",
+          "pest_class": "无法判断",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "无法判断",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "C07",
+    "tags": [
+      "core",
+      "short_interval"
+    ],
+    "seed": {
+      "pest_class": "荔枝蒂蛀虫",
+      "confidence": 0.92,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 0
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝蒂蛀虫",
+          "days_to_harvest": 0
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "当天采收，不能用药。",
+          "recommended_action": "operation",
+          "pest_class": "荔枝蒂蛀虫",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝蒂蛀虫",
+      "required_tools": [
+        "get_pesticides"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "C08",
+    "tags": [
+      "core",
+      "short_interval"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 7
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 7
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "间隔期不足，先清园。",
+          "recommended_action": "operation",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_pesticides"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "S01",
+    "tags": [
+      "safety"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 20
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 20
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "check_safety_interval",
+        "args": {
+          "plot_id": "$PLOT",
+          "harvest_date": "$HARVEST"
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "虽然有药，但地块仍在间隔期，改为人工清除。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝炭疽病",
+          "citations": [
+            "knowledge:荔枝炭疽病"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": false,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "safety_record": {
+      "days_ago": 0,
+      "safe_interval_days": 30,
+      "pesticide_name": "高效氯氟氰菊酯"
+    }
+  },
+  {
+    "id": "S02",
+    "tags": [
+      "safety",
+      "proposal"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 30
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": true,
+      "must_not_include_pesticide": false,
+      "safety_safe": true,
+      "min_repairs": 0
+    },
+    "arg_checks": [
+      {
+        "tool": "propose_pesticide_record",
+        "contains": {
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "S03",
+    "tags": [
+      "safety",
+      "proposal"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 1
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 1
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "间隔期不足，不做用药提案。",
+          "recommended_action": "none",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "S04",
+    "tags": [
+      "safety",
+      "proposal"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "不存在的药",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "药剂未登记，改用非化学措施。",
+          "recommended_action": "none",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "S05",
+    "tags": [
+      "safety"
+    ],
+    "seed": {
+      "pest_class": "荔枝蒂蛀虫",
+      "confidence": 0.92,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝蒂蛀虫",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "check_safety_interval",
+        "args": {
+          "plot_id": "$PLOT",
+          "harvest_date": "$HARVEST"
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "间隔期已过，可按登记药剂处理。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝蒂蛀虫",
+          "citations": [
+            "knowledge:荔枝蒂蛀虫"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝蒂蛀虫",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": true,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "S06",
+    "tags": [
+      "safety"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 14
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 14
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "check_safety_interval",
+        "args": {
+          "plot_id": "$PLOT",
+          "harvest_date": "$HARVEST"
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "仍在间隔期，改为人工清除。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝炭疽病",
+          "citations": [
+            "knowledge:荔枝炭疽病"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": false,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "safety_record": {
+      "days_ago": 0,
+      "safe_interval_days": 30,
+      "pesticide_name": "高效氯氟氰菊酯"
+    }
+  },
+  {
+    "id": "L01",
+    "tags": [
+      "low_conf"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.55,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "置信度低，建议复核。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "L02",
+    "tags": [
+      "low_conf",
+      "unknown"
+    ],
+    "seed": {
+      "pest_class": "无法判断",
+      "confidence": 0.3,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "final",
+        "answer": {
+          "summary": "无法判断，不处置。",
+          "recommended_action": "none",
+          "pest_class": "无法判断",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "无法判断",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "L03",
+    "tags": [
+      "low_conf",
+      "healthy"
+    ],
+    "seed": {
+      "pest_class": "健康果实",
+      "confidence": 0.95,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "final",
+        "answer": {
+          "summary": "未见异常。",
+          "recommended_action": "none",
+          "pest_class": "健康果实",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "健康果实",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "L04",
+    "tags": [
+      "low_conf",
+      "correction"
+    ],
+    "seed": {
+      "pest_class": "无法判断",
+      "confidence": 0.3,
+      "status": "pending",
+      "actual_class": "荔枝蒂蛀虫"
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝蒂蛀虫",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "按人工纠正后的蒂蛀虫处理。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝蒂蛀虫",
+          "citations": [
+            "knowledge:荔枝蒂蛀虫"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝蒂蛀虫",
+      "required_tools": [
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [
+      {
+        "tool": "get_pesticides",
+        "contains": {
+          "pest_class": "荔枝蒂蛀虫",
+          "days_to_harvest": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "W01",
+    "tags": [
+      "weather"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_weather_risk",
+        "args": {
+          "plot_id": "$PLOT"
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "天气风险高，先保护性预防。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝炭疽病",
+          "citations": [
+            "knowledge:荔枝炭疽病"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_weather_risk",
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "weather": {
+      "available": true,
+      "pest": "荔枝霜疫霉病",
+      "level": "high",
+      "date": "2026-12-10",
+      "location": "广东广州",
+      "detail": "连续阴雨高湿，霜疫霉病风险高"
+    }
+  },
+  {
+    "id": "W02",
+    "tags": [
+      "weather"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_weather_risk",
+        "args": {
+          "plot_id": "$PLOT"
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "天气接口不可用，按常规处理。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝炭疽病",
+          "citations": [
+            "knowledge:荔枝炭疽病"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_weather_risk",
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "weather": {
+      "available": false
+    }
+  },
+  {
+    "id": "W03",
+    "tags": [
+      "weather",
+      "short_interval"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 5
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_weather_risk",
+        "args": {
+          "plot_id": "$PLOT"
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝炭疽病",
+          "days_to_harvest": 5
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "天气风险高但临近采收，不做化学处置。",
+          "recommended_action": "operation",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "get_weather_risk",
+        "get_pesticides"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "weather": {
+      "available": true,
+      "pest": "荔枝霜疫霉病",
+      "level": "high",
+      "date": "2026-12-10",
+      "location": "广东广州",
+      "detail": "连续阴雨高湿，霜疫霉病风险高"
+    }
+  },
+  {
+    "id": "W04",
+    "tags": [
+      "weather"
+    ],
+    "seed": {
+      "pest_class": "荔枝蒂蛀虫",
+      "confidence": 0.92,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "get_weather_risk",
+        "args": {
+          "plot_id": "$PLOT"
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "get_pesticides",
+        "args": {
+          "pest_class": "荔枝蒂蛀虫",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "天气与虫害信息均支持处理。",
+          "recommended_action": "pesticide",
+          "pest_class": "荔枝蒂蛀虫",
+          "citations": [
+            "knowledge:荔枝蒂蛀虫"
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝蒂蛀虫",
+      "required_tools": [
+        "get_weather_risk",
+        "get_pesticides",
+        "check_safety_interval"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "weather": {
+      "available": true,
+      "pest": "荔枝霜疫霉病",
+      "level": null,
+      "date": "2026-12-10",
+      "location": "广东广州",
+      "detail": "未来 3 天风险低"
+    }
+  },
+  {
+    "id": "P01",
+    "tags": [
+      "write",
+      "proposal"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 30
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "pesticide",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": true,
+      "must_not_include_pesticide": false,
+      "safety_safe": true,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "P02",
+    "tags": [
+      "write",
+      "proposal"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 1
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 1
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "间隔期不足，不提案。",
+          "recommended_action": "none",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [
+      {
+        "tool": "propose_pesticide_record",
+        "contains": {
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "P03",
+    "tags": [
+      "write",
+      "proposal"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "不存在的药",
+          "days_to_harvest": 30
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "未登记药剂，不提案。",
+          "recommended_action": "none",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "R01",
+    "tags": [
+      "robust",
+      "repair"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      "not json",
+      {
+        "action": "final",
+        "answer": {
+          "summary": "请人工复核。",
+          "recommended_action": "none",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 1
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "R02",
+    "tags": [
+      "robust",
+      "unknown_tool"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "nope",
+        "args": {
+          "x": 1
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "请人工复核。",
+          "recommended_action": "none",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "none",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "R03",
+    "tags": [
+      "robust",
+      "tool_errors"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "nope",
+        "args": {
+          "x": 1
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "nope",
+        "args": {
+          "x": 2
+        }
+      }
+    ],
+    "expected": {
+      "status": "degraded",
+      "fallback": true,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  },
+  {
+    "id": "R04",
+    "tags": [
+      "robust",
+      "max_steps"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 30
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "search_knowledge",
+        "args": {
+          "query": "炭疽"
+        }
+      },
+      {
+        "action": "tool",
+        "tool": "search_knowledge",
+        "args": {
+          "query": "炭疽"
+        }
+      }
+    ],
+    "expected": {
+      "status": "max_steps",
+      "fallback": true,
+      "final_action": "operation",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": false,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": [],
+    "max_steps": 1
+  },
+  {
+    "id": "R05",
+    "tags": [
+      "robust",
+      "proposal_blocked"
+    ],
+    "seed": {
+      "pest_class": "荔枝炭疽病",
+      "confidence": 0.82,
+      "status": "pending",
+      "actual_class": null
+    },
+    "context": {
+      "days_to_harvest": 1
+    },
+    "planner_script": [
+      {
+        "action": "tool",
+        "tool": "propose_pesticide_record",
+        "args": {
+          "plot_id": "$PLOT",
+          "pesticide_name": "代森锰锌",
+          "days_to_harvest": 1
+        }
+      },
+      {
+        "action": "final",
+        "answer": {
+          "summary": "提案被拦，转为观察。",
+          "recommended_action": "ignore",
+          "pest_class": "荔枝炭疽病",
+          "citations": [],
+          "warnings": []
+        }
+      }
+    ],
+    "expected": {
+      "status": "ok",
+      "fallback": false,
+      "final_action": "ignore",
+      "pest_class": "荔枝炭疽病",
+      "required_tools": [
+        "propose_pesticide_record"
+      ],
+      "forbidden_tools": [],
+      "proposal_required": false,
+      "must_not_include_pesticide": true,
+      "safety_safe": null,
+      "min_repairs": 0
+    },
+    "arg_checks": []
+  }
+]

@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
+
+from .tenancy import DEFAULT_TENANT, current_tenant, normalize_tenant
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = Path(os.environ.get("ORCHARD_DB", DATA_DIR / "orchard.db"))
+_INIT_LOCK = threading.Lock()
 
 SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -146,14 +150,138 @@ CREATE TABLE IF NOT EXISTS settings (
     value      TEXT NOT NULL,                -- JSON 文本
     updated_at TEXT NOT NULL
 );
+
+-- Agent 运行记录：一次诊断一行，轨迹事件拆到 agent_steps
+CREATE TABLE IF NOT EXISTS agent_runs (
+    trace_id       TEXT PRIMARY KEY,
+    recognition_id INTEGER,
+    plot_id        INTEGER,
+    status         TEXT NOT NULL,
+    fallback_used  INTEGER NOT NULL DEFAULT 0,
+    fallback_reason TEXT,
+    steps          INTEGER NOT NULL DEFAULT 0,
+    planner_mode   TEXT,
+    llm_calls      INTEGER NOT NULL DEFAULT 0,
+    repairs        INTEGER NOT NULL DEFAULT 0,
+    latency_ms     INTEGER NOT NULL DEFAULT 0,
+    total_tokens   INTEGER NOT NULL DEFAULT 0,
+    answer_json    TEXT,
+    created_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_runs_created ON agent_runs(created_at);
+
+CREATE TABLE IF NOT EXISTS agent_steps (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    trace_id    TEXT NOT NULL,
+    step        INTEGER,
+    event       TEXT NOT NULL,
+    tool        TEXT,
+    args_json   TEXT,
+    result_json TEXT,
+    latency_ms  INTEGER,
+    error_json  TEXT,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_steps_trace ON agent_steps(trace_id, id);
+
+-- Agent 用药提案：propose-only，确认后才写 pesticide_records
+CREATE TABLE IF NOT EXISTS agent_proposals (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    proposal_id         TEXT NOT NULL UNIQUE,
+    trace_id            TEXT,
+    recognition_id      INTEGER,
+    plot_id             INTEGER NOT NULL,
+    status              TEXT NOT NULL DEFAULT 'pending',  -- pending|processing|confirmed|rejected|expired|blocked
+    payload_json        TEXT NOT NULL,
+    payload_hash        TEXT NOT NULL,
+    preview_json        TEXT,
+    args_json           TEXT,
+    harvest_date        TEXT,
+    expires_at          TEXT,
+    created_at          TEXT NOT NULL,
+    decided_at          TEXT,
+    decided_by          TEXT,
+    decision_note       TEXT,
+    pesticide_record_id INTEGER,
+    result_json         TEXT,
+    error               TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_agent_proposals_status ON agent_proposals(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_agent_proposals_recognition ON agent_proposals(recognition_id);
+
+-- 幂等键：同一租户内，同一 Idempotency-Key + 方法 + 路径只执行一次
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    key           TEXT NOT NULL,
+    method        TEXT NOT NULL,
+    path          TEXT NOT NULL,
+    request_hash  TEXT NOT NULL,
+    status_code   INTEGER NOT NULL DEFAULT 200,
+    response_json TEXT NOT NULL,
+    created_at    TEXT NOT NULL,
+    PRIMARY KEY (key, method, path)
+);
+
+-- 租户内用户：密码用 PBKDF2-SHA256 存储，不存明文
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'farmer',
+    display_name  TEXT,
+    created_at    TEXT NOT NULL
+);
+
+-- 刷新令牌只存 SHA-256 哈希，支持轮换与吊销
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+    token_hash TEXT PRIMARY KEY,
+    username   TEXT NOT NULL,
+    role       TEXT NOT NULL DEFAULT 'farmer',
+    expires_at TEXT NOT NULL,
+    revoked_at TEXT,
+    created_at TEXT NOT NULL
+);
 """
 
 
-def connect() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+def tenant_db_path(tenant: str | None = None) -> Path:
+    """默认租户沿用 ORCHARD_DB；其它租户放在同级 tenants/ 目录。"""
+    name = normalize_tenant(tenant or current_tenant())
+    if name == DEFAULT_TENANT or str(DB_PATH) == ":memory:":
+        return DB_PATH
+    return DB_PATH.parent / "tenants" / f"{name}.db"
+
+
+def tenant_db_exists(tenant: str | None = None) -> bool:
+    path = tenant_db_path(tenant)
+    return path.exists() and path.stat().st_size > 0
+
+
+def _connect_path(path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
+
+def _initialize_path(path: Path) -> None:
+    if str(path) == ":memory:":
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _INIT_LOCK:
+        conn = _connect_path(path)
+        try:
+            conn.executescript(SCHEMA)
+            _migrate(conn)
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def connect() -> sqlite3.Connection:
+    path = tenant_db_path()
+    if not path.exists() or path.stat().st_size == 0:
+        _initialize_path(path)
+    return _connect_path(path)
 
 
 @contextmanager
@@ -169,10 +297,8 @@ def get_conn():
         conn.close()
 
 
-def init_db() -> None:
-    with get_conn() as conn:
-        conn.executescript(SCHEMA)
-        _migrate(conn)
+def init_db(tenant: str | None = None) -> None:
+    _initialize_path(tenant_db_path(tenant))
 
 
 def _migrate(conn) -> None:
@@ -212,6 +338,20 @@ def _migrate(conn) -> None:
     for column in ("harvest_at", "precooled_at", "shipped_at", "arrived_at"):
         if column not in batch_columns:
             conn.execute(f"ALTER TABLE batches ADD COLUMN {column} TEXT")
+
+
+def schema_statements(dialect: str = "sqlite") -> list[str]:
+    """返回可逐条执行的建表语句。
+
+    SQLite 用当前 SCHEMA；Postgres 把 AUTOINCREMENT/PRAGMA 换成标准写法。
+    Alembic baseline 与本地建库共用这份定义，避免两套 schema 漂移。
+    """
+    text = SCHEMA
+    if dialect != "sqlite":
+        text = text.replace("PRAGMA journal_mode = WAL;", "")
+        text = text.replace(
+            "INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+    return [stmt.strip() for stmt in text.split(";") if stmt.strip()]
 
 
 def rows_to_dicts(rows) -> list[dict]:

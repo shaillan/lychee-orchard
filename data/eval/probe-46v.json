@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-11-13T07:55:35",
+  "provider": "api",
+  "summary": {
+    "total": 1,
+    "correct": 1,
+    "accuracy": 1.0,
+    "abstained": 0,
+    "abstain_rate": 0.0,
+    "low_confidence": 0,
+    "low_confidence_rate": 0.0,
+    "actionable": 1,
+    "non_target_total": 0,
+    "non_target_correct": 0,
+    "non_target_false_alarms": 0,
+    "false_alarm_files": [],
+    "per_label": {
+      "荔枝尺蠖": {
+        "support": 1,
+        "correct": 1
+      }
+    },
+    "confusion": [],
+    "latency_avg": 12.88,
+    "latency_median": 12.88,
+    "latency_max": 12.88,
+    "confidence_avg_correct": 0.9,
+    "confidence_avg_wrong": 0.0,
+    "sources": {
+      "zhipu:glm-4.6v-flash#confirm_error": 1
+    },
+    "mock_count": 0,
+    "conf_threshold": 0.65
+  },
+  "items": [
+    {
+      "file": "chihuo_01.jpg",
+      "label": "荔枝尺蠖",
+      "pred": "荔枝尺蠖",
+      "confidence": 0.9,
+      "source": "zhipu:glm-4.6v-flash#confirm_error",
+      "correct": true,
+      "abstained": false,
+      "low_confidence": false,
+      "elapsed_s": 12.88,
+      "cache_hit": false,
+      "error": ""
+    }
+  ]
+}

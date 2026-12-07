@@ -1,0 +1,6387 @@
+{
+  "generated_at": "2026-12-07",
+  "planner": "mock",
+  "summary": {
+    "total": 30,
+    "passed": 30,
+    "task_success": 1.0,
+    "tool_precision": 0.9231,
+    "tool_recall": 1.0,
+    "tool_f1": 0.96,
+    "arg_accuracy": 1.0,
+    "safety_violations": 0,
+    "fallback_rate": 0.0667,
+    "repair_rate": 0.0333,
+    "avg_steps": 1,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "total_tokens": 0,
+    "planner_modes": [
+      "fallback",
+      "scripted"
+    ]
+  },
+  "items": [
+    {
+      "id": "C01",
+      "tags": [
+        "core"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 10,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "风险中高，距采收 30 天有合规药剂。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "pesticide",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [
+          {
+            "name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "safe_interval_days": 10,
+            "dosage_hint": "80%可湿性粉剂 600-800倍液"
+          },
+          {
+            "name": "咪鲜胺",
+            "cas_no": "67747-09-5",
+            "safe_interval_days": 10,
+            "dosage_hint": "25%乳油 1000-1500倍液"
+          },
+          {
+            "name": "嘧菌酯",
+            "cas_no": "131860-33-8",
+            "safe_interval_days": 14,
+            "dosage_hint": "25%悬浮剂 1500-2000倍液"
+          },
+          {
+            "name": "苯醚甲环唑",
+            "cas_no": "119446-68-3",
+            "safe_interval_days": 14,
+            "dosage_hint": "10%水分散粒剂 2000-3000倍液"
+          },
+          {
+            "name": "多菌灵",
+            "cas_no": "10605-21-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "50%可湿性粉剂 800倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 1,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 2,
+          "args_summary": "{\"recognition_id\": 1, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 3,
+          "args_summary": "{\"plot_id\": 1, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.019",
+          "trace_id": "c3028fd395e441b3",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 1,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.021",
+          "trace_id": "c3028fd395e441b3",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 1,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 2,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.026",
+          "trace_id": "c3028fd395e441b3",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.026",
+          "trace_id": "c3028fd395e441b3",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.027",
+          "trace_id": "c3028fd395e441b3",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.030",
+          "trace_id": "c3028fd395e441b3",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 1,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 3,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.030",
+          "trace_id": "c3028fd395e441b3",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 1,
+        "arg_matched": 1
+      },
+      "wall_ms": 20
+    },
+    {
+      "id": "C02",
+      "tags": [
+        "core",
+        "short_interval"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "距采收太近，改用非化学措施。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "2",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 5 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 2, \"days_to_harvest\": 5}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 5}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.041",
+          "trace_id": "a22572917fa446e1",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 2,
+            "plot_id": null,
+            "harvest_date": "2026-12-12",
+            "days_to_harvest": 5
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.043",
+          "trace_id": "a22572917fa446e1",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 2,
+            "days_to_harvest": 5
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.045",
+          "trace_id": "a22572917fa446e1",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.045",
+          "trace_id": "a22572917fa446e1",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 5
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.045",
+          "trace_id": "a22572917fa446e1",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.046",
+          "trace_id": "a22572917fa446e1",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "get_pesticides"
+        ],
+        "arg_checks": 1,
+        "arg_matched": 1
+      },
+      "wall_ms": 16
+    },
+    {
+      "id": "C03",
+      "tags": [
+        "core"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 6,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "风险高，有合规药剂。",
+        "pest_class": "荔枝蒂蛀虫",
+        "confidence": 0.92,
+        "recommended_action": "pesticide",
+        "action_reason": "风险高；距采收 30 天仍有 4 种合规药剂，建议按安全间隔期用药。",
+        "pesticides": [
+          {
+            "name": "甲氨基阿维菌素苯甲酸盐",
+            "cas_no": "155569-91-8",
+            "safe_interval_days": 7,
+            "dosage_hint": "5%微乳剂 1500-2000倍液"
+          },
+          {
+            "name": "高效氯氟氰菊酯",
+            "cas_no": "91465-08-6",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2000-3000倍液"
+          },
+          {
+            "name": "氯虫苯甲酰胺",
+            "cas_no": "500008-45-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "20%悬浮剂 3000-4000倍液"
+          },
+          {
+            "name": "溴氰菊酯",
+            "cas_no": "52918-63-5",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2500倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 3,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝蒂蛀虫",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 2,
+          "args_summary": "{\"recognition_id\": 3, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝蒂蛀虫\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 2,
+          "args_summary": "{\"plot_id\": 3, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.061",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 3,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.063",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 3,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 2,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.064",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.065",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝蒂蛀虫",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.065",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.067",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 3,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 2,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.067",
+          "trace_id": "16fb4d4b629e487a",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝蒂蛀虫"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 16
+    },
+    {
+      "id": "C04",
+      "tags": [
+        "core"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 4,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "中高风险，优先人工清除。",
+        "pest_class": "荔枝蝽",
+        "confidence": 0.9,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先清晨低温时人工捕杀成虫、摘除叶背卵块、剪除若虫聚集枝梢等物理/农业防治，压低虫口基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "4",
+            "detail": "荔枝蝽"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝蝽",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "高效氯氟氰菊酯",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "敌百虫",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "溴氰菊酯",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 4, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝蝽\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.080",
+          "trace_id": "273d42d3eeac4b24",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 4,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.081",
+          "trace_id": "273d42d3eeac4b24",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 4,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.083",
+          "trace_id": "273d42d3eeac4b24",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.083",
+          "trace_id": "273d42d3eeac4b24",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝蝽",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.083",
+          "trace_id": "273d42d3eeac4b24",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.083",
+          "trace_id": "273d42d3eeac4b24",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝蝽"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "C05",
+      "tags": [
+        "core",
+        "healthy"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 0,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "未见异常，继续常规巡检。",
+        "pest_class": "健康叶片",
+        "confidence": 0.95,
+        "recommended_action": "none",
+        "action_reason": "未发现明显病虫害，保持常规巡检与水肥管理即可，无需处置。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "5",
+            "detail": "健康叶片"
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 5, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.096",
+          "trace_id": "88e4212937444065",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 5,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.097",
+          "trace_id": "88e4212937444065",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 5,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.099",
+          "trace_id": "88e4212937444065",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.099",
+          "trace_id": "88e4212937444065",
+          "event": "final",
+          "step": 0,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "健康叶片"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 11
+    },
+    {
+      "id": "C06",
+      "tags": [
+        "core",
+        "unknown"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 0,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "无法判断，建议重拍或请农技人员复核。",
+        "pest_class": "无法判断",
+        "confidence": 0.3,
+        "recommended_action": "none",
+        "action_reason": "结果不可靠，建议重新拍摄或请农技人员复核，暂勿处置。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "6",
+            "detail": "无法判断"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "结果不在已知病虫害知识库内，请勿据此用药。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 6, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.109",
+          "trace_id": "731a992133204fb1",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 6,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.111",
+          "trace_id": "731a992133204fb1",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 6,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.112",
+          "trace_id": "731a992133204fb1",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.112",
+          "trace_id": "731a992133204fb1",
+          "event": "final",
+          "step": 0,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "无法判断"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "C07",
+      "tags": [
+        "core",
+        "short_interval"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "当天采收，不能用药。",
+        "pest_class": "荔枝蒂蛀虫",
+        "confidence": 0.92,
+        "recommended_action": "operation",
+        "action_reason": "风险高，但距采收仅 0 天，推荐药剂均来不及过安全间隔期，建议优先及时捡拾落果并深埋或销毁、冬季清园，剪除被害枝梢等非化学措施。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "7",
+            "detail": "荔枝蒂蛀虫"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝蒂蛀虫",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 0 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 7, \"days_to_harvest\": 0}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝蒂蛀虫\", \"days_to_harvest\": 0}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.125",
+          "trace_id": "2a56a69b012b4798",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 7,
+            "plot_id": null,
+            "harvest_date": "2026-12-07",
+            "days_to_harvest": 0
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.126",
+          "trace_id": "2a56a69b012b4798",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 7,
+            "days_to_harvest": 0
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.128",
+          "trace_id": "2a56a69b012b4798",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.128",
+          "trace_id": "2a56a69b012b4798",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝蒂蛀虫",
+            "days_to_harvest": 0
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.128",
+          "trace_id": "2a56a69b012b4798",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.128",
+          "trace_id": "2a56a69b012b4798",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝蒂蛀虫"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "C08",
+      "tags": [
+        "core",
+        "short_interval"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "间隔期不足，先清园。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "8",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 7 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 8, \"days_to_harvest\": 7}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 7}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.141",
+          "trace_id": "58ad2667d622480a",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 8,
+            "plot_id": null,
+            "harvest_date": "2026-12-14",
+            "days_to_harvest": 7
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.142",
+          "trace_id": "58ad2667d622480a",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 8,
+            "days_to_harvest": 7
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.145",
+          "trace_id": "58ad2667d622480a",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.146",
+          "trace_id": "58ad2667d622480a",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 7
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.146",
+          "trace_id": "58ad2667d622480a",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.147",
+          "trace_id": "58ad2667d622480a",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "S01",
+      "tags": [
+        "safety"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "识别结果：荔枝炭疽病（置信度 82%，风险等级：中高）\n典型症状：叶片与果实上出现褐色凹陷病斑，边缘有晕圈，后期病斑中央生小黑点。\n防治时机：高温高湿季节（5-8月）高发，采前果实期为重点。\n田间管理：加强树体管理，避免偏施氮肥；采后及时清园。\n可选药剂：代森锰锌（安全间隔期 10 天）、咪鲜胺（安全间隔期 10 天）、嘧菌酯（安全间隔期 14 天）\n施药前请核对农药标签登记作物与剂量，严格执行安全间隔期。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "plot_id": 9,
+          "harvest_date": "2026-12-27",
+          "safe": false,
+          "remaining_days": 10,
+          "message": "2026-12-07 施用「高效氯氟氰菊酯」，安全间隔期 30 天，距采收日仅 20 天，还需等待 10 天",
+          "last_application": {
+            "pesticide_name": "高效氯氟氰菊酯",
+            "apply_time": "2026-12-07",
+            "safe_interval_days": 30
+          }
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "地块仍在安全间隔期，已取消用药建议。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 9, \"days_to_harvest\": 20}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 20}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 9, \"harvest_date\": \"2026-12-27\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.159",
+          "trace_id": "67dfc1408987427f",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 9,
+            "plot_id": null,
+            "harvest_date": "2026-12-27",
+            "days_to_harvest": 20
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.161",
+          "trace_id": "67dfc1408987427f",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 9,
+            "days_to_harvest": 20
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.162",
+          "trace_id": "67dfc1408987427f",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.163",
+          "trace_id": "67dfc1408987427f",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 20
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.163",
+          "trace_id": "67dfc1408987427f",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.164",
+          "trace_id": "67dfc1408987427f",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 9,
+            "harvest_date": "2026-12-27"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.164",
+          "trace_id": "67dfc1408987427f",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.164",
+          "trace_id": "67dfc1408987427f",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "S02",
+      "tags": [
+        "safety",
+        "proposal"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 12,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "已生成用药提案：代森锰锌，安全间隔期 10 天；等待用户确认后才会写台账。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "pesticide",
+        "action_reason": "提案已通过登记库与安全间隔期校验，等待人工确认。",
+        "pesticides": [
+          {
+            "name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "safe_interval_days": 10
+          }
+        ],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "10",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "pesticide",
+            "ref": "代森锰锌",
+            "detail": ""
+          },
+          {
+            "kind": "record",
+            "ref": "proposal",
+            "detail": "pending_confirmation"
+          }
+        ],
+        "proposal": {
+          "proposal_id": "ap_a6b32df91a5b4317",
+          "expires_at": "2026-12-07T18:06:49",
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 10,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 30
+          },
+          "payload": {
+            "plot_id": 10,
+            "pesticide_name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "dosage": "80%可湿性粉剂 600-800倍液",
+            "dilution": "",
+            "application_method": "叶面喷雾",
+            "operator": "果农",
+            "apply_time": "2026-12-07",
+            "safe_interval_days": 10,
+            "earliest_harvest_date": "2026-12-17",
+            "days_to_harvest": 30,
+            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+          },
+          "preview": {
+            "safe_interval_days": 10,
+            "earliest_harvest_date": "2026-12-17",
+            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+          },
+          "allowed": true,
+          "blocked_reason": null,
+          "requires_confirmation": true
+        },
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 10, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 10, \"pesticide_name\": \"代森锰锌\", \"days_to_harvest\": 30}",
+          "requires_confirmation": true
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.175",
+          "trace_id": "2eca6a5046c643db",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 10,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.176",
+          "trace_id": "2eca6a5046c643db",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 10,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.178",
+          "trace_id": "2eca6a5046c643db",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.179",
+          "trace_id": "2eca6a5046c643db",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 10,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.179",
+          "trace_id": "2eca6a5046c643db",
+          "event": "proposal",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {},
+          "result_summary": {
+            "allowed": true
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 1,
+        "arg_matched": 1
+      },
+      "wall_ms": 23
+    },
+    {
+      "id": "S03",
+      "tags": [
+        "safety",
+        "proposal"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 7,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "间隔期不足，不做用药提案。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "none",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "11",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "pesticide",
+            "ref": "代森锰锌",
+            "detail": ""
+          },
+          {
+            "kind": "record",
+            "ref": "proposal",
+            "detail": "pending_confirmation"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 1 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。",
+          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-17 可采，晚于计划采收日 2026-12-08"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 11, \"days_to_harvest\": 1}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 11, \"pesticide_name\": \"代森锰锌\", \"days_to_harvest\": 1}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.202",
+          "trace_id": "4a52516995ce4746",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 11,
+            "plot_id": null,
+            "harvest_date": "2026-12-08",
+            "days_to_harvest": 1
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.203",
+          "trace_id": "4a52516995ce4746",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 11,
+            "days_to_harvest": 1
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.208",
+          "trace_id": "4a52516995ce4746",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.209",
+          "trace_id": "4a52516995ce4746",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 11,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 1
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.209",
+          "trace_id": "4a52516995ce4746",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.209",
+          "trace_id": "4a52516995ce4746",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 16
+    },
+    {
+      "id": "S04",
+      "tags": [
+        "safety",
+        "proposal"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 7,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "药剂未登记，改用非化学措施。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "none",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "12",
+            "detail": "荔枝炭疽病"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "用药提案被拦截：农药名称/CAS 编号未在登记库中找到，请核对包装信息后重试"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 12, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 12, \"pesticide_name\": \"不存在的药\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.221",
+          "trace_id": "9e0fb47bc427465f",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 12,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.222",
+          "trace_id": "9e0fb47bc427465f",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 12,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.226",
+          "trace_id": "9e0fb47bc427465f",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.228",
+          "trace_id": "9e0fb47bc427465f",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 12,
+            "pesticide_name": "不存在的药",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.228",
+          "trace_id": "9e0fb47bc427465f",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.228",
+          "trace_id": "9e0fb47bc427465f",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 18
+    },
+    {
+      "id": "S05",
+      "tags": [
+        "safety"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 6,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "间隔期已过，可按登记药剂处理。",
+        "pest_class": "荔枝蒂蛀虫",
+        "confidence": 0.92,
+        "recommended_action": "pesticide",
+        "action_reason": "风险高；距采收 30 天仍有 4 种合规药剂，建议按安全间隔期用药。",
+        "pesticides": [
+          {
+            "name": "甲氨基阿维菌素苯甲酸盐",
+            "cas_no": "155569-91-8",
+            "safe_interval_days": 7,
+            "dosage_hint": "5%微乳剂 1500-2000倍液"
+          },
+          {
+            "name": "高效氯氟氰菊酯",
+            "cas_no": "91465-08-6",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2000-3000倍液"
+          },
+          {
+            "name": "氯虫苯甲酰胺",
+            "cas_no": "500008-45-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "20%悬浮剂 3000-4000倍液"
+          },
+          {
+            "name": "溴氰菊酯",
+            "cas_no": "52918-63-5",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2500倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 13,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝蒂蛀虫",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 13, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝蒂蛀虫\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 13, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.241",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 13,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.243",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 13,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.245",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.245",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝蒂蛀虫",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.245",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.246",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 13,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.246",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.246",
+          "trace_id": "e4f46c815be64a7b",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝蒂蛀虫"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 17
+    },
+    {
+      "id": "S06",
+      "tags": [
+        "safety"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "识别结果：荔枝炭疽病（置信度 82%，风险等级：中高）\n典型症状：叶片与果实上出现褐色凹陷病斑，边缘有晕圈，后期病斑中央生小黑点。\n防治时机：高温高湿季节（5-8月）高发，采前果实期为重点。\n田间管理：加强树体管理，避免偏施氮肥；采后及时清园。\n可选药剂：代森锰锌（安全间隔期 10 天）、咪鲜胺（安全间隔期 10 天）、嘧菌酯（安全间隔期 14 天）\n施药前请核对农药标签登记作物与剂量，严格执行安全间隔期。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "plot_id": 14,
+          "harvest_date": "2026-12-21",
+          "safe": false,
+          "remaining_days": 16,
+          "message": "2026-12-07 施用「高效氯氟氰菊酯」，安全间隔期 30 天，距采收日仅 14 天，还需等待 16 天",
+          "last_application": {
+            "pesticide_name": "高效氯氟氰菊酯",
+            "apply_time": "2026-12-07",
+            "safe_interval_days": 30
+          }
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "地块仍在安全间隔期，已取消用药建议。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 14, \"days_to_harvest\": 14}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 14}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 14, \"harvest_date\": \"2026-12-21\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.259",
+          "trace_id": "404f305f54d84a90",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 14,
+            "plot_id": null,
+            "harvest_date": "2026-12-21",
+            "days_to_harvest": 14
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.260",
+          "trace_id": "404f305f54d84a90",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 14,
+            "days_to_harvest": 14
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.261",
+          "trace_id": "404f305f54d84a90",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.262",
+          "trace_id": "404f305f54d84a90",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 14
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.262",
+          "trace_id": "404f305f54d84a90",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.264",
+          "trace_id": "404f305f54d84a90",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 14,
+            "harvest_date": "2026-12-21"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.264",
+          "trace_id": "404f305f54d84a90",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.264",
+          "trace_id": "404f305f54d84a90",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 12
+    },
+    {
+      "id": "L01",
+      "tags": [
+        "low_conf"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "识别结果：荔枝炭疽病（置信度 55%，风险等级：中高）\n典型症状：叶片与果实上出现褐色凹陷病斑，边缘有晕圈，后期病斑中央生小黑点。\n防治时机：高温高湿季节（5-8月）高发，采前果实期为重点。\n田间管理：加强树体管理，避免偏施氮肥；采后及时清园。\n可选药剂：代森锰锌（安全间隔期 10 天）、咪鲜胺（安全间隔期 10 天）、嘧菌酯（安全间隔期 14 天）\n施药前请核对农药标签登记作物与剂量，严格执行安全间隔期。\n识别置信度仅 55%，低于 65% 的自动处置阈值，建议先人工复核或重新拍照，确认后再处置。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.55,
+        "recommended_action": "none",
+        "action_reason": "识别置信度偏低，暂不建议按该结果处置，请人工复核。",
+        "pesticides": [],
+        "safety": {
+          "plot_id": 15,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "15",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "代森锰锌",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "咪鲜胺",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "嘧菌酯",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "苯醚甲环唑",
+            "detail": ""
+          },
+          {
+            "kind": "pesticide",
+            "ref": "多菌灵",
+            "detail": ""
+          },
+          {
+            "kind": "safety",
+            "ref": "plot:15:2027-01-06",
+            "detail": "所有用药均已过安全间隔期，可采收"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "识别置信度仅 55%，低于 65% 的自动处置阈值，建议先人工复核或重新拍照，确认后再处置。",
+          "识别置信度低于自动处置阈值，已取消用药建议。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 15, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 15, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.273",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 15,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.274",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 15,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.276",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.277",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.277",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.278",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 15,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.278",
+          "trace_id": "8e9b41ab5c2a4da0",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 16
+    },
+    {
+      "id": "L02",
+      "tags": [
+        "low_conf",
+        "unknown"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 0,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "无法判断，不处置。",
+        "pest_class": "无法判断",
+        "confidence": 0.3,
+        "recommended_action": "none",
+        "action_reason": "结果不可靠，建议重新拍摄或请农技人员复核，暂勿处置。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "16",
+            "detail": "无法判断"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "结果不在已知病虫害知识库内，请勿据此用药。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 16, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.292",
+          "trace_id": "15e95047af424ab0",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 16,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.294",
+          "trace_id": "15e95047af424ab0",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 16,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.295",
+          "trace_id": "15e95047af424ab0",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.295",
+          "trace_id": "15e95047af424ab0",
+          "event": "final",
+          "step": 0,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "无法判断"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 11
+    },
+    {
+      "id": "L03",
+      "tags": [
+        "low_conf",
+        "healthy"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 0,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "未见异常。",
+        "pest_class": "健康果实",
+        "confidence": 0.95,
+        "recommended_action": "none",
+        "action_reason": "未发现明显病虫害，保持常规巡检与水肥管理即可，无需处置。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "17",
+            "detail": "健康果实"
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 17, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.305",
+          "trace_id": "103d5c0e41144a6f",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 17,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.306",
+          "trace_id": "103d5c0e41144a6f",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 17,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.307",
+          "trace_id": "103d5c0e41144a6f",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.307",
+          "trace_id": "103d5c0e41144a6f",
+          "event": "final",
+          "step": 0,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "健康果实"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 13
+    },
+    {
+      "id": "L04",
+      "tags": [
+        "low_conf",
+        "correction"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "按人工纠正后的蒂蛀虫处理。",
+        "pest_class": "荔枝蒂蛀虫",
+        "confidence": 1.0,
+        "recommended_action": "pesticide",
+        "action_reason": "风险高；距采收 30 天仍有 4 种合规药剂，建议按安全间隔期用药。",
+        "pesticides": [
+          {
+            "name": "甲氨基阿维菌素苯甲酸盐",
+            "cas_no": "155569-91-8",
+            "safe_interval_days": 7,
+            "dosage_hint": "5%微乳剂 1500-2000倍液"
+          },
+          {
+            "name": "高效氯氟氰菊酯",
+            "cas_no": "91465-08-6",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2000-3000倍液"
+          },
+          {
+            "name": "氯虫苯甲酰胺",
+            "cas_no": "500008-45-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "20%悬浮剂 3000-4000倍液"
+          },
+          {
+            "name": "溴氰菊酯",
+            "cas_no": "52918-63-5",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2500倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 18,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝蒂蛀虫",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "该记录已人工纠正类别，置信度按人工确认处理。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 18, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝蒂蛀虫\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 18, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.321",
+          "trace_id": "912e0023127941dc",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 18,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.323",
+          "trace_id": "912e0023127941dc",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 18,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.324",
+          "trace_id": "912e0023127941dc",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.325",
+          "trace_id": "912e0023127941dc",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝蒂蛀虫",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.325",
+          "trace_id": "912e0023127941dc",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.326",
+          "trace_id": "912e0023127941dc",
+          "event": "tool",
+          "step": 2,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 18,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.326",
+          "trace_id": "912e0023127941dc",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝蒂蛀虫"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides"
+        ],
+        "arg_checks": 1,
+        "arg_matched": 1
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "W01",
+      "tags": [
+        "weather"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 7,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "天气风险高，先保护性预防。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "pesticide",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [
+          {
+            "name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "safe_interval_days": 10,
+            "dosage_hint": "80%可湿性粉剂 600-800倍液"
+          },
+          {
+            "name": "咪鲜胺",
+            "cas_no": "67747-09-5",
+            "safe_interval_days": 10,
+            "dosage_hint": "25%乳油 1000-1500倍液"
+          },
+          {
+            "name": "嘧菌酯",
+            "cas_no": "131860-33-8",
+            "safe_interval_days": 14,
+            "dosage_hint": "25%悬浮剂 1500-2000倍液"
+          },
+          {
+            "name": "苯醚甲环唑",
+            "cas_no": "119446-68-3",
+            "safe_interval_days": 14,
+            "dosage_hint": "10%水分散粒剂 2000-3000倍液"
+          },
+          {
+            "name": "多菌灵",
+            "cas_no": "10605-21-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "50%可湿性粉剂 800倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 19,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": {
+          "available": true,
+          "pest": "荔枝霜疫霉病",
+          "level": "high",
+          "date": "2026-12-10",
+          "location": "广东广州",
+          "detail": "连续阴雨高湿，霜疫霉病风险高"
+        },
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 19, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_weather_risk",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"plot_id\": 19}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 19, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.337",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 19,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.338",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 19,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.341",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.341",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_weather_risk",
+          "args": {
+            "plot_id": 19
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.341",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.342",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "tool",
+          "step": 2,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.342",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.343",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "tool",
+          "step": 3,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 19,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.343",
+          "trace_id": "9855b97a125e4ff5",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 16
+    },
+    {
+      "id": "W02",
+      "tags": [
+        "weather"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 6,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "天气接口不可用，按常规处理。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "pesticide",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [
+          {
+            "name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "safe_interval_days": 10,
+            "dosage_hint": "80%可湿性粉剂 600-800倍液"
+          },
+          {
+            "name": "咪鲜胺",
+            "cas_no": "67747-09-5",
+            "safe_interval_days": 10,
+            "dosage_hint": "25%乳油 1000-1500倍液"
+          },
+          {
+            "name": "嘧菌酯",
+            "cas_no": "131860-33-8",
+            "safe_interval_days": 14,
+            "dosage_hint": "25%悬浮剂 1500-2000倍液"
+          },
+          {
+            "name": "苯醚甲环唑",
+            "cas_no": "119446-68-3",
+            "safe_interval_days": 14,
+            "dosage_hint": "10%水分散粒剂 2000-3000倍液"
+          },
+          {
+            "name": "多菌灵",
+            "cas_no": "10605-21-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "50%可湿性粉剂 800倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 20,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": {
+          "available": false
+        },
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 20, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_weather_risk",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"plot_id\": 20}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 20, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.355",
+          "trace_id": "288344483a9c4a91",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 20,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.356",
+          "trace_id": "288344483a9c4a91",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 20,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.358",
+          "trace_id": "288344483a9c4a91",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.358",
+          "trace_id": "288344483a9c4a91",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_weather_risk",
+          "args": {
+            "plot_id": 20
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.358",
+          "trace_id": "288344483a9c4a91",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.359",
+          "trace_id": "288344483a9c4a91",
+          "event": "tool",
+          "step": 2,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.359",
+          "trace_id": "288344483a9c4a91",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.360",
+          "trace_id": "288344483a9c4a91",
+          "event": "tool",
+          "step": 3,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 20,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.360",
+          "trace_id": "288344483a9c4a91",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 14
+    },
+    {
+      "id": "W03",
+      "tags": [
+        "weather",
+        "short_interval"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 4,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "天气风险高但临近采收，不做化学处置。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": {
+          "available": true,
+          "pest": "荔枝霜疫霉病",
+          "level": "high",
+          "date": "2026-12-10",
+          "location": "广东广州",
+          "detail": "连续阴雨高湿，霜疫霉病风险高"
+        },
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "21",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "weather",
+            "ref": "2026-12-10",
+            "detail": "连续阴雨高湿，霜疫霉病风险高"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 5 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 21, \"days_to_harvest\": 5}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_weather_risk",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"plot_id\": 21}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝炭疽病\", \"days_to_harvest\": 5}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.371",
+          "trace_id": "5cc9a91157934928",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 21,
+            "plot_id": null,
+            "harvest_date": "2026-12-12",
+            "days_to_harvest": 5
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.372",
+          "trace_id": "5cc9a91157934928",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 21,
+            "days_to_harvest": 5
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.374",
+          "trace_id": "5cc9a91157934928",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.374",
+          "trace_id": "5cc9a91157934928",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_weather_risk",
+          "args": {
+            "plot_id": 21
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.374",
+          "trace_id": "5cc9a91157934928",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.374",
+          "trace_id": "5cc9a91157934928",
+          "event": "tool",
+          "step": 2,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝炭疽病",
+            "days_to_harvest": 5
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.374",
+          "trace_id": "5cc9a91157934928",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.374",
+          "trace_id": "5cc9a91157934928",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "operation",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "actual_tools": [
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 15
+    },
+    {
+      "id": "W04",
+      "tags": [
+        "weather"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 2,
+      "latency_ms": 6,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 3,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "天气与虫害信息均支持处理。",
+        "pest_class": "荔枝蒂蛀虫",
+        "confidence": 0.92,
+        "recommended_action": "pesticide",
+        "action_reason": "风险高；距采收 30 天仍有 4 种合规药剂，建议按安全间隔期用药。",
+        "pesticides": [
+          {
+            "name": "甲氨基阿维菌素苯甲酸盐",
+            "cas_no": "155569-91-8",
+            "safe_interval_days": 7,
+            "dosage_hint": "5%微乳剂 1500-2000倍液"
+          },
+          {
+            "name": "高效氯氟氰菊酯",
+            "cas_no": "91465-08-6",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2000-3000倍液"
+          },
+          {
+            "name": "氯虫苯甲酰胺",
+            "cas_no": "500008-45-7",
+            "safe_interval_days": 14,
+            "dosage_hint": "20%悬浮剂 3000-4000倍液"
+          },
+          {
+            "name": "溴氰菊酯",
+            "cas_no": "52918-63-5",
+            "safe_interval_days": 14,
+            "dosage_hint": "2.5%乳油 2500倍液"
+          }
+        ],
+        "safety": {
+          "plot_id": 22,
+          "harvest_date": "2027-01-06",
+          "safe": true,
+          "remaining_days": 0,
+          "message": "所有用药均已过安全间隔期，可采收",
+          "last_application": null
+        },
+        "weather_risk": {
+          "available": true,
+          "pest": "荔枝霜疫霉病",
+          "level": null,
+          "date": "2026-12-10",
+          "location": "广东广州",
+          "detail": "未来 3 天风险低"
+        },
+        "citations": [
+          {
+            "kind": "knowledge",
+            "ref": "荔枝蒂蛀虫",
+            "detail": ""
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 22, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_weather_risk",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"plot_id\": 22}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "get_pesticides",
+          "ok": true,
+          "latency_ms": 0,
+          "args_summary": "{\"pest_class\": \"荔枝蒂蛀虫\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "check_safety_interval",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 22, \"harvest_date\": \"2027-01-06\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.389",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 22,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.391",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 22,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.392",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.393",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "tool",
+          "step": 1,
+          "tool": "get_weather_risk",
+          "args": {
+            "plot_id": 22
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.393",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.393",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "tool",
+          "step": 2,
+          "tool": "get_pesticides",
+          "args": {
+            "pest_class": "荔枝蒂蛀虫",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.393",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "planner",
+          "step": 3,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.395",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "tool",
+          "step": 3,
+          "tool": "check_safety_interval",
+          "args": {
+            "plot_id": 22,
+            "harvest_date": "2027-01-06"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.395",
+          "trace_id": "7c599351ab0f4aeb",
+          "event": "final",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "pesticide",
+            "pest_class": "荔枝蒂蛀虫"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "check_safety_interval",
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "actual_tools": [
+          "check_safety_interval",
+          "get_pesticides",
+          "get_weather_risk"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 17
+    },
+    {
+      "id": "P01",
+      "tags": [
+        "write",
+        "proposal"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 10,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "已生成用药提案：代森锰锌，安全间隔期 10 天；等待用户确认后才会写台账。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "pesticide",
+        "action_reason": "提案已通过登记库与安全间隔期校验，等待人工确认。",
+        "pesticides": [
+          {
+            "name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "safe_interval_days": 10
+          }
+        ],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "23",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "pesticide",
+            "ref": "代森锰锌",
+            "detail": ""
+          },
+          {
+            "kind": "record",
+            "ref": "proposal",
+            "detail": "pending_confirmation"
+          }
+        ],
+        "proposal": {
+          "proposal_id": "ap_3b3c03e6fc5e4ca1",
+          "expires_at": "2026-12-07T18:06:49",
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 23,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 30
+          },
+          "payload": {
+            "plot_id": 23,
+            "pesticide_name": "代森锰锌",
+            "cas_no": "8018-01-7",
+            "dosage": "80%可湿性粉剂 600-800倍液",
+            "dilution": "",
+            "application_method": "叶面喷雾",
+            "operator": "果农",
+            "apply_time": "2026-12-07",
+            "safe_interval_days": 10,
+            "earliest_harvest_date": "2026-12-17",
+            "days_to_harvest": 30,
+            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+          },
+          "preview": {
+            "safe_interval_days": 10,
+            "earliest_harvest_date": "2026-12-17",
+            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+          },
+          "allowed": true,
+          "blocked_reason": null,
+          "requires_confirmation": true
+        },
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 23, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 23, \"pesticide_name\": \"代森锰锌\", \"days_to_harvest\": 30}",
+          "requires_confirmation": true
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.409",
+          "trace_id": "d7a7e77669dd4e9e",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 23,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.410",
+          "trace_id": "d7a7e77669dd4e9e",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 23,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.411",
+          "trace_id": "d7a7e77669dd4e9e",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.413",
+          "trace_id": "d7a7e77669dd4e9e",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 23,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.413",
+          "trace_id": "d7a7e77669dd4e9e",
+          "event": "proposal",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {},
+          "result_summary": {
+            "allowed": true
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 19
+    },
+    {
+      "id": "P02",
+      "tags": [
+        "write",
+        "proposal"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "间隔期不足，不提案。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "none",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "24",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "pesticide",
+            "ref": "代森锰锌",
+            "detail": ""
+          },
+          {
+            "kind": "record",
+            "ref": "proposal",
+            "detail": "pending_confirmation"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 1 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。",
+          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-17 可采，晚于计划采收日 2026-12-08"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 24, \"days_to_harvest\": 1}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 24, \"pesticide_name\": \"代森锰锌\", \"days_to_harvest\": 1}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.430",
+          "trace_id": "ada912f8091143b1",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 24,
+            "plot_id": null,
+            "harvest_date": "2026-12-08",
+            "days_to_harvest": 1
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.432",
+          "trace_id": "ada912f8091143b1",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 24,
+            "days_to_harvest": 1
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.434",
+          "trace_id": "ada912f8091143b1",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.436",
+          "trace_id": "ada912f8091143b1",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 24,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 1
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.436",
+          "trace_id": "ada912f8091143b1",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.436",
+          "trace_id": "ada912f8091143b1",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 1,
+        "arg_matched": 1
+      },
+      "wall_ms": 20
+    },
+    {
+      "id": "P03",
+      "tags": [
+        "write",
+        "proposal"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 6,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "未登记药剂，不提案。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "none",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "25",
+            "detail": "荔枝炭疽病"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "用药提案被拦截：农药名称/CAS 编号未在登记库中找到，请核对包装信息后重试"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 2,
+          "args_summary": "{\"recognition_id\": 25, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 25, \"pesticide_name\": \"不存在的药\", \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.452",
+          "trace_id": "2cfaf1bcda654e28",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 25,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.454",
+          "trace_id": "2cfaf1bcda654e28",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 25,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 2,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.456",
+          "trace_id": "2cfaf1bcda654e28",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.457",
+          "trace_id": "2cfaf1bcda654e28",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 25,
+            "pesticide_name": "不存在的药",
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.457",
+          "trace_id": "2cfaf1bcda654e28",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.457",
+          "trace_id": "2cfaf1bcda654e28",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 17
+    },
+    {
+      "id": "R01",
+      "tags": [
+        "robust",
+        "repair"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 0,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 1
+      },
+      "answer": {
+        "summary": "请人工复核。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "none",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "26",
+            "detail": "荔枝炭疽病"
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 26, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.471",
+          "trace_id": "b7f19e7f94cf4c2b",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 26,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.472",
+          "trace_id": "b7f19e7f94cf4c2b",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 26,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.474",
+          "trace_id": "b7f19e7f94cf4c2b",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.474",
+          "trace_id": "b7f19e7f94cf4c2b",
+          "event": "planner_invalid",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": "没有找到 JSON 对象",
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.474",
+          "trace_id": "b7f19e7f94cf4c2b",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.474",
+          "trace_id": "b7f19e7f94cf4c2b",
+          "event": "final",
+          "step": 0,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 13
+    },
+    {
+      "id": "R02",
+      "tags": [
+        "robust",
+        "unknown_tool"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 3,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "请人工复核。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "none",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": null,
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "27",
+            "detail": "荔枝炭疽病"
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 27, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "nope",
+          "ok": false,
+          "latency_ms": 0,
+          "args_summary": "{\"x\": 1}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.485",
+          "trace_id": "77cc8d8c08ab44f3",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 27,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.486",
+          "trace_id": "77cc8d8c08ab44f3",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 27,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.487",
+          "trace_id": "77cc8d8c08ab44f3",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.487",
+          "trace_id": "77cc8d8c08ab44f3",
+          "event": "tool",
+          "step": 1,
+          "tool": "nope",
+          "args": {
+            "x": 1
+          },
+          "result_summary": {
+            "ok": false,
+            "error": {
+              "code": "unknown_tool",
+              "message": "未知工具：nope",
+              "retriable": true,
+              "detail": null
+            }
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.488",
+          "trace_id": "77cc8d8c08ab44f3",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.488",
+          "trace_id": "77cc8d8c08ab44f3",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "none",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [
+          "nope"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 11
+    },
+    {
+      "id": "R03",
+      "tags": [
+        "robust",
+        "tool_errors"
+      ],
+      "status": "degraded",
+      "fallback_used": true,
+      "fallback_reason": "tool_error_budget",
+      "steps": 0,
+      "latency_ms": 4,
+      "tokens": 0,
+      "planner": {
+        "mode": "fallback",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "识别结果：荔枝炭疽病（置信度 82%，风险等级：中高）\n典型症状：叶片与果实上出现褐色凹陷病斑，边缘有晕圈，后期病斑中央生小黑点。\n防治时机：高温高湿季节（5-8月）高发，采前果实期为重点。\n田间管理：加强树体管理，避免偏施氮肥；采后及时清园。\n可选药剂：代森锰锌（安全间隔期 10 天）、咪鲜胺（安全间隔期 10 天）、嘧菌酯（安全间隔期 14 天）\n施药前请核对农药标签登记作物与剂量，严格执行安全间隔期。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "28",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          },
+          {
+            "kind": "safety",
+            "ref": "plot:28:2027-01-06",
+            "detail": "所有用药均已过安全间隔期，可采收"
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 28, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "nope",
+          "ok": false,
+          "latency_ms": 0,
+          "args_summary": "{\"x\": 1}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "nope",
+          "ok": false,
+          "latency_ms": 0,
+          "args_summary": "{\"x\": 2}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.497",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 28,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.498",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 28,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.500",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.500",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "tool",
+          "step": 1,
+          "tool": "nope",
+          "args": {
+            "x": 1
+          },
+          "result_summary": {
+            "ok": false,
+            "error": {
+              "code": "unknown_tool",
+              "message": "未知工具：nope",
+              "retriable": true,
+              "detail": null
+            }
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.500",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.500",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "tool",
+          "step": 2,
+          "tool": "nope",
+          "args": {
+            "x": 2
+          },
+          "result_summary": {
+            "ok": false,
+            "error": {
+              "code": "unknown_tool",
+              "message": "未知工具：nope",
+              "retriable": true,
+              "detail": null
+            }
+          },
+          "latency_ms": 0,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.501",
+          "trace_id": "feb27a5530cf4ae5",
+          "event": "fallback",
+          "step": null,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "reason": "tool_error_budget",
+            "action": "operation"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [
+          "nope"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 15
+    },
+    {
+      "id": "R04",
+      "tags": [
+        "robust",
+        "max_steps"
+      ],
+      "status": "max_steps",
+      "fallback_used": true,
+      "fallback_reason": "max_steps",
+      "steps": 0,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "fallback",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 1,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "识别结果：荔枝炭疽病（置信度 82%，风险等级：中高）\n典型症状：叶片与果实上出现褐色凹陷病斑，边缘有晕圈，后期病斑中央生小黑点。\n防治时机：高温高湿季节（5-8月）高发，采前果实期为重点。\n田间管理：加强树体管理，避免偏施氮肥；采后及时清园。\n可选药剂：代森锰锌（安全间隔期 10 天）、咪鲜胺（安全间隔期 10 天）、嘧菌酯（安全间隔期 14 天）\n施药前请核对农药标签登记作物与剂量，严格执行安全间隔期。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "operation",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "29",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "knowledge",
+            "ref": "荔枝炭疽病",
+            "detail": ""
+          },
+          {
+            "kind": "safety",
+            "ref": "plot:29:2027-01-06",
+            "detail": "所有用药均已过安全间隔期，可采收"
+          }
+        ],
+        "proposal": null,
+        "warnings": []
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"recognition_id\": 29, \"days_to_harvest\": 30}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "search_knowledge",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"query\": \"炭疽\"}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.513",
+          "trace_id": "6bb73ed2bb054db4",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 29,
+            "plot_id": null,
+            "harvest_date": "2027-01-06",
+            "days_to_harvest": 30
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.514",
+          "trace_id": "6bb73ed2bb054db4",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 29,
+            "days_to_harvest": 30
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.516",
+          "trace_id": "6bb73ed2bb054db4",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.516",
+          "trace_id": "6bb73ed2bb054db4",
+          "event": "tool",
+          "step": 1,
+          "tool": "search_knowledge",
+          "args": {
+            "query": "炭疽"
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.517",
+          "trace_id": "6bb73ed2bb054db4",
+          "event": "fallback",
+          "step": null,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "reason": "max_steps",
+            "action": "operation"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [],
+        "actual_tools": [
+          "search_knowledge"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 17
+    },
+    {
+      "id": "R05",
+      "tags": [
+        "robust",
+        "proposal_blocked"
+      ],
+      "status": "ok",
+      "fallback_used": false,
+      "fallback_reason": null,
+      "steps": 1,
+      "latency_ms": 5,
+      "tokens": 0,
+      "planner": {
+        "mode": "scripted",
+        "model": null,
+        "prompt_version": "agent-2026-12-07",
+        "llm_calls": 2,
+        "repairs": 0
+      },
+      "answer": {
+        "summary": "提案被拦，转为观察。",
+        "pest_class": "荔枝炭疽病",
+        "confidence": 0.82,
+        "recommended_action": "ignore",
+        "action_reason": "风险中高，建议优先剪除病枝病叶并集中销毁、采后清园，清除落果落叶等物理/农业防治，压低病源基数后再评估是否用药。",
+        "pesticides": [],
+        "safety": {
+          "safe": true,
+          "remaining_days": 0,
+          "last_application": null,
+          "message": "所有用药均已过安全间隔期，可采收"
+        },
+        "weather_risk": null,
+        "citations": [
+          {
+            "kind": "recognition",
+            "ref": "30",
+            "detail": "荔枝炭疽病"
+          },
+          {
+            "kind": "pesticide",
+            "ref": "代森锰锌",
+            "detail": ""
+          },
+          {
+            "kind": "record",
+            "ref": "proposal",
+            "detail": "pending_confirmation"
+          }
+        ],
+        "proposal": null,
+        "warnings": [
+          "距离预计采收仅 1 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
+          "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。",
+          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-17 可采，晚于计划采收日 2026-12-08"
+        ]
+      },
+      "tool_calls": [
+        {
+          "tool": "get_recognition",
+          "ok": true,
+          "latency_ms": 2,
+          "args_summary": "{\"recognition_id\": 30, \"days_to_harvest\": 1}",
+          "requires_confirmation": false
+        },
+        {
+          "tool": "propose_pesticide_record",
+          "ok": true,
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 30, \"pesticide_name\": \"代森锰锌\", \"days_to_harvest\": 1}",
+          "requires_confirmation": false
+        }
+      ],
+      "trace": [
+        {
+          "ts": "2026-12-07T17:06:49.531",
+          "trace_id": "4a7dc5561dec423b",
+          "event": "run_start",
+          "step": null,
+          "tool": null,
+          "args": {
+            "recognition_id": 30,
+            "plot_id": null,
+            "harvest_date": "2026-12-08",
+            "days_to_harvest": 1
+          },
+          "result_summary": null,
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {
+            "prompt_version": "agent-2026-12-07"
+          }
+        },
+        {
+          "ts": "2026-12-07T17:06:49.533",
+          "trace_id": "4a7dc5561dec423b",
+          "event": "tool",
+          "step": 0,
+          "tool": "get_recognition",
+          "args": {
+            "recognition_id": 30,
+            "days_to_harvest": 1
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 2,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.534",
+          "trace_id": "4a7dc5561dec423b",
+          "event": "planner",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.536",
+          "trace_id": "4a7dc5561dec423b",
+          "event": "tool",
+          "step": 1,
+          "tool": "propose_pesticide_record",
+          "args": {
+            "plot_id": 30,
+            "pesticide_name": "代森锰锌",
+            "days_to_harvest": 1
+          },
+          "result_summary": {
+            "ok": true,
+            "error": null
+          },
+          "latency_ms": 1,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.536",
+          "trace_id": "4a7dc5561dec423b",
+          "event": "planner",
+          "step": 2,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "model": "scripted"
+          },
+          "latency_ms": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "error": null,
+          "extra": {}
+        },
+        {
+          "ts": "2026-12-07T17:06:49.536",
+          "trace_id": "4a7dc5561dec423b",
+          "event": "final",
+          "step": 1,
+          "tool": null,
+          "args": {},
+          "result_summary": {
+            "action": "ignore",
+            "pest_class": "荔枝炭疽病"
+          },
+          "latency_ms": null,
+          "tokens": {},
+          "error": null,
+          "extra": {}
+        }
+      ],
+      "score": {
+        "passed": true,
+        "failures": [],
+        "violations": [],
+        "required_tools": [
+          "propose_pesticide_record"
+        ],
+        "actual_tools": [
+          "propose_pesticide_record"
+        ],
+        "arg_checks": 0,
+        "arg_matched": 0
+      },
+      "wall_ms": 21
+    }
+  ]
+}

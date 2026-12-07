@@ -1,0 +1,66 @@
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 120rpx 40rpx 40rpx;
+  background: linear-gradient(160deg, #e8f4ec, #f7faf8 55%);
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 48rpx 36rpx;
+  box-shadow: 0 20rpx 60rpx rgba(31, 111, 74, 0.12);
+}
+
+.login-title {
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #1f6f4a;
+}
+
+.login-sub {
+  margin-top: 8rpx;
+  margin-bottom: 36rpx;
+  font-size: 24rpx;
+  color: #7a8a80;
+}
+
+.field {
+  margin-bottom: 26rpx;
+}
+
+.label {
+  margin-bottom: 10rpx;
+  font-size: 24rpx;
+  color: #506158;
+}
+
+.input {
+  height: 84rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #d7e2db;
+  border-radius: 14rpx;
+  font-size: 30rpx;
+}
+
+.error {
+  margin-bottom: 16rpx;
+  font-size: 24rpx;
+  color: #b42318;
+}
+
+.submit {
+  margin-top: 10rpx;
+  background: #2f7d4f;
+  color: #fff;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.hint {
+  margin-top: 20rpx;
+  font-size: 22rpx;
+  color: #8b9a91;
+  text-align: center;
+}

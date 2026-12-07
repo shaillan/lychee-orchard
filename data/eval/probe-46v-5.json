@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-11-13T07:56:50",
+  "provider": "api",
+  "summary": {
+    "total": 5,
+    "correct": 3,
+    "accuracy": 0.6,
+    "abstained": 2,
+    "abstain_rate": 0.4,
+    "low_confidence": 2,
+    "low_confidence_rate": 0.4,
+    "actionable": 3,
+    "non_target_total": 0,
+    "non_target_correct": 0,
+    "non_target_false_alarms": 0,
+    "false_alarm_files": [],
+    "per_label": {
+      "荔枝尺蠖": {
+        "support": 3,
+        "correct": 2
+      },
+      "荔枝龟背天牛": {
+        "support": 2,
+        "correct": 1
+      }
+    },
+    "confusion": [
+      [
+        "荔枝尺蠖",
+        "无法判断",
+        1
+      ],
+      [
+        "荔枝龟背天牛",
+        "无法判断",
+        1
+      ]
+    ],
+    "latency_avg": 11.15,
+    "latency_median": 6.99,
+    "latency_max": 23.87,
+    "confidence_avg_correct": 0.867,
+    "confidence_avg_wrong": 0.0,
+    "sources": {
+      "zhipu:glm-4.6v-flash#confirm_error": 2,
+      "cloud_failed(RuntimeError)": 2,
+      "zhipu:glm-4.6v-flash": 1
+    },
+    "mock_count": 0,
+    "conf_threshold": 0.65
+  },
+  "items": [
+    {
+      "file": "chihuo_01.jpg",
+      "label": "荔枝尺蠖",
+      "pred": "荔枝尺蠖",
+      "confidence": 0.9,
+      "source": "zhipu:glm-4.6v-flash#confirm_error",
+      "correct": true,
+      "abstained": false,
+      "low_confidence": false,
+      "elapsed_s": 0.0,
+      "cache_hit": true,
+      "error": ""
+    },
+    {
+      "file": "chihuo_02.jpg",
+      "label": "荔枝尺蠖",
+      "pred": "无法判断",
+      "confidence": 0.0,
+      "source": "cloud_failed(RuntimeError)",
+      "correct": false,
+      "abstained": true,
+      "low_confidence": true,
+      "elapsed_s": 6.58,
+      "cache_hit": false,
+      "error": ""
+    },
+    {
+      "file": "chihuo_03.jpg",
+      "label": "荔枝尺蠖",
+      "pred": "荔枝尺蠖",
+      "confidence": 0.8,
+      "source": "zhipu:glm-4.6v-flash#confirm_error",
+      "correct": true,
+      "abstained": false,
+      "low_confidence": false,
+      "elapsed_s": 23.87,
+      "cache_hit": false,
+      "error": ""
+    },
+    {
+      "file": "guibeitianniu_01.jpg",
+      "label": "荔枝龟背天牛",
+      "pred": "荔枝龟背天牛",
+      "confidence": 0.9,
+      "source": "zhipu:glm-4.6v-flash",
+      "correct": true,
+      "abstained": false,
+      "low_confidence": false,
+      "elapsed_s": 18.33,
+      "cache_hit": false,
+      "error": ""
+    },
+    {
+      "file": "guibeitianniu_02.jpg",
+      "label": "荔枝龟背天牛",
+      "pred": "无法判断",
+      "confidence": 0.0,
+      "source": "cloud_failed(RuntimeError)",
+      "correct": false,
+      "abstained": true,
+      "low_confidence": true,
+      "elapsed_s": 6.99,
+      "cache_hit": false,
+      "error": ""
+    }
+  ]
+}

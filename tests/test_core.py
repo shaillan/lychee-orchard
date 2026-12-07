@@ -379,6 +379,291 @@ class VisionProviderTest(unittest.TestCase):
         self.assertAlmostEqual(confidence, 0.9)
 
 
+class PhotoQualityTest(unittest.TestCase):
+    """拍摄质量门控：只拦明显不可用的照片。"""
+
+    @staticmethod
+    def _jpeg(img) -> bytes:
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=85)
+        return buf.getvalue()
+
+    def test_sharp_bright_image_passes(self):
+        from PIL import Image
+
+        from backend import photo_quality
+
+        result = photo_quality.assess(self._jpeg(Image.effect_noise((900, 700), 90).convert("RGB")))
+        self.assertTrue(result["checked"])
+        self.assertTrue(result["ok"], result["labels"])
+        self.assertGreaterEqual(result["score"], 60)
+
+    def test_heavy_blur_is_blocked(self):
+        from PIL import Image, ImageFilter
+
+        from backend import photo_quality
+
+        img = Image.effect_noise((900, 700), 90).convert("RGB")
+        result = photo_quality.assess(self._jpeg(img.filter(ImageFilter.GaussianBlur(12))))
+        self.assertFalse(result["ok"])
+        self.assertIn("blur", result["issues"])
+        self.assertTrue(result["advice"])
+
+    def test_dark_image_is_blocked(self):
+        from PIL import Image, ImageEnhance
+
+        from backend import photo_quality
+
+        img = ImageEnhance.Brightness(
+            Image.effect_noise((900, 700), 90).convert("RGB")
+        ).enhance(0.1)
+        result = photo_quality.assess(self._jpeg(img))
+        self.assertFalse(result["ok"])
+        self.assertIn("dark", result["issues"])
+
+    def test_tiny_image_is_blocked(self):
+        from PIL import Image
+
+        from backend import photo_quality
+
+        result = photo_quality.assess(self._jpeg(Image.effect_noise((300, 200), 90).convert("RGB")))
+        self.assertFalse(result["ok"])
+        self.assertIn("small", result["issues"])
+
+    def test_broken_bytes_are_not_blocked(self):
+        from backend import photo_quality
+
+        result = photo_quality.assess(b"not-an-image")
+        self.assertFalse(result["checked"])
+        self.assertTrue(result["ok"])
+
+
+class CombineViewsTest(unittest.TestCase):
+    """首拍 + 补拍：一致才加强，冲突不硬判。"""
+
+    def setUp(self):
+        from backend import ai_service
+
+        self.combine = ai_service.combine_views
+
+    def test_same_class_boosts_confidence(self):
+        merged = self.combine(
+            {"pest_class": "荔枝蒂蛀虫", "confidence": 0.8},
+            {"pest_class": "荔枝蒂蛀虫", "confidence": 0.85},
+        )
+        self.assertEqual(merged["status"], "agree")
+        self.assertEqual(merged["pest_class"], "荔枝蒂蛀虫")
+        self.assertAlmostEqual(merged["confidence"], 0.93)
+
+    def test_conflict_keeps_higher_confidence_and_warns(self):
+        merged = self.combine(
+            {"pest_class": "荔枝炭疽病", "confidence": 0.7},
+            {"pest_class": "荔枝霜疫霉病", "confidence": 0.9},
+        )
+        self.assertEqual(merged["status"], "conflict")
+        self.assertEqual(merged["pest_class"], "荔枝霜疫霉病")
+        self.assertIn("不一致", merged["reason"])
+
+    def test_second_view_can_resolve_uncertainty(self):
+        merged = self.combine(
+            {"pest_class": "无法判断", "confidence": 0.3},
+            {"pest_class": "荔枝蒂蛀虫", "confidence": 0.88},
+        )
+        self.assertEqual(merged["status"], "second_decisive")
+        self.assertEqual(merged["pest_class"], "荔枝蒂蛀虫")
+
+    def test_both_uncertain_stays_undecided(self):
+        merged = self.combine(
+            {"pest_class": "无法判断", "confidence": 0.3},
+            {"pest_class": "无法判断", "confidence": 0.2},
+        )
+        self.assertEqual(merged["status"], "both_uncertain")
+        self.assertEqual(merged["pest_class"], "无法判断")
+        self.assertLessEqual(merged["confidence"], 0.3)
+
+    def test_low_confidence_is_not_actionable(self):
+        merged = self.combine(
+            {"pest_class": "荔枝蒂蛀虫", "confidence": 0.5},
+            {"pest_class": "荔枝蒂蛀虫", "confidence": 0.55},
+        )
+        self.assertEqual(merged["status"], "both_uncertain")
+
+
+class ImagePrepTest(unittest.TestCase):
+    """送云端前的图片规范化：只改模型输入，不改落盘原图。"""
+
+    def setUp(self):
+        from backend import ai_service, config
+
+        self.ai = ai_service
+        self.config = config
+        self._max_side = config.VISION_MAX_SIDE
+        self._quality = config.VISION_JPEG_QUALITY
+        config.VISION_MAX_SIDE, config.VISION_JPEG_QUALITY = 896, 72
+
+    def tearDown(self):
+        self.config.VISION_MAX_SIDE = self._max_side
+        self.config.VISION_JPEG_QUALITY = self._quality
+
+    @staticmethod
+    def _png(size=(2000, 1500)) -> bytes:
+        from io import BytesIO
+
+        from PIL import Image
+
+        buf = BytesIO()
+        Image.new("RGB", size, (30, 120, 60)).save(buf, format="PNG")
+        return buf.getvalue()
+
+    def test_large_image_downscaled_and_converted_to_jpeg(self):
+        from io import BytesIO
+
+        from PIL import Image
+
+        prepared = self.ai.prepare_image(self._png())
+        self.assertTrue(prepared.startswith(b"\xff\xd8"))
+        with Image.open(BytesIO(prepared)) as img:
+            self.assertEqual(img.format, "JPEG")
+            self.assertLessEqual(max(img.size), 896)
+
+    def test_small_image_keeps_size(self):
+        from io import BytesIO
+
+        from PIL import Image
+
+        with Image.open(BytesIO(self.ai.prepare_image(self._png((300, 200))))) as img:
+            self.assertEqual(img.size, (300, 200))
+
+    def test_exif_orientation_is_applied(self):
+        from io import BytesIO
+
+        from PIL import Image
+
+        img = Image.new("RGB", (1200, 600), (10, 10, 10))
+        exif = Image.Exif()
+        exif[274] = 6  # 需要顺时针旋转 90°，宽高互换
+        buf = BytesIO()
+        img.save(buf, format="JPEG", exif=exif)
+
+        with Image.open(BytesIO(self.ai.prepare_image(buf.getvalue()))) as out:
+            self.assertEqual(out.size, (448, 896))
+
+    def test_disabled_returns_original_bytes(self):
+        original = self._png((2000, 1500))
+        self.config.VISION_MAX_SIDE = 0
+        self.assertIs(self.ai.prepare_image(original), original)
+
+    def test_broken_bytes_fall_back_to_original(self):
+        self.assertEqual(self.ai.prepare_image(b"not-an-image"), b"not-an-image")
+
+    def test_fingerprint_changes_with_image_settings(self):
+        before = self.ai.pipeline_fingerprint()
+        self.config.VISION_MAX_SIDE = 1024
+        self.assertNotEqual(before, self.ai.pipeline_fingerprint())
+
+
+class CostControlTest(unittest.TestCase):
+    """成本控制：每日调用额度、连续失败熔断、调用埋点。"""
+
+    def setUp(self):
+        from backend import ai_service
+
+        self.ai = ai_service
+        ai_service._reset_cost_state()
+
+    def tearDown(self):
+        from backend import config
+
+        self.ai._reset_cost_state()
+        config.VISION_DAILY_CALL_LIMIT = 0
+        config.VISION_BREAKER_FAILS = 5
+        config.VISION_BREAKER_COOLDOWN = 120.0
+
+    @staticmethod
+    def _fake_response(
+        content='{"evidence":"叶面有褐色斑点","class":"荔枝炭疽病","confidence":0.9}',
+        status: int = 200,
+        usage: dict | None = None,
+    ):
+        from unittest import mock
+
+        fake = mock.Mock()
+        fake.status_code = status
+        fake.json.return_value = {
+            "choices": [{"message": {"content": content}, "finish_reason": "stop"}],
+            "usage": usage or {},
+        }
+        if status >= 400:
+            fake.raise_for_status.side_effect = RuntimeError(f"HTTP {status}")
+        return fake
+
+    def test_daily_limit_blocks_extra_calls(self):
+        from unittest import mock
+
+        from backend import config
+
+        config.VISION_DAILY_CALL_LIMIT = 1
+        with mock.patch("httpx.post", return_value=self._fake_response()) as post:
+            self.ai._vision_chat(b"img", "sys", "user", retry=False)
+            with self.assertRaises(self.ai.VisionBudgetExceeded):
+                self.ai._vision_chat(b"img", "sys", "user", retry=False)
+        self.assertEqual(post.call_count, 1)
+
+    def test_breaker_opens_after_consecutive_transient_failures(self):
+        from unittest import mock
+
+        from backend import config
+
+        config.VISION_BREAKER_FAILS = 2
+        config.VISION_BREAKER_COOLDOWN = 60
+        with mock.patch("httpx.post", return_value=self._fake_response(status=503)) as post:
+            for _ in range(2):
+                with self.assertRaises(RuntimeError):
+                    self.ai._vision_chat(b"img", "sys", "user", retry=False)
+            with self.assertRaises(self.ai.VisionCircuitOpen):
+                self.ai._vision_chat(b"img", "sys", "user", retry=False)
+        self.assertEqual(post.call_count, 2)
+
+    def test_call_log_records_usage_and_purpose(self):
+        from unittest import mock
+
+        calls: list[dict] = []
+        fake = self._fake_response(
+            usage={"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150},
+        )
+        with mock.patch("httpx.post", return_value=fake):
+            content, model = self.ai._vision_chat(
+                b"img", "sys", "user", retry=False,
+                purpose="confirm", request_id="req-1", call_log=calls,
+            )
+        self.assertIn("荔枝炭疽病", content)
+        self.assertEqual(len(calls), 1)
+        entry = calls[0]
+        self.assertEqual(entry["purpose"], "confirm")
+        self.assertEqual(entry["request_id"], "req-1")
+        self.assertEqual(entry["prompt_tokens"], 120)
+        self.assertEqual(entry["total_tokens"], 150)
+        self.assertEqual(entry["finish_reason"], "stop")
+        self.assertEqual(entry["status"], "ok")
+        self.assertIn("image_sha256", entry)
+
+    def test_budget_exceeded_returns_friendly_result(self):
+        from unittest import mock
+
+        with mock.patch.object(self.ai, "current_provider", return_value="api"), \
+                mock.patch.object(self.ai, "_remote_recognize",
+                                  side_effect=self.ai.VisionBudgetExceeded("quota")):
+            result = self.ai.recognize(b"img")
+        self.assertEqual(result["source"], "budget_exceeded")
+        self.assertEqual(result["pest_class"], "无法判断")
+        self.assertTrue(any("额度" in w for w in result["suggestion"]["warnings"]))
+
+    def test_recognize_reports_calls_and_request_id(self):
+        result = self.ai.recognize(b"mock-image")
+        self.assertEqual(result["calls"], 0)
+        self.assertTrue(result["request_id"])
+
+
 class ConfirmVerificationTest(unittest.TestCase):
     """二次确认：病虫害结论要经得起「换个问法再问一次」。"""
 
@@ -1333,14 +1618,47 @@ class ResidueApiTest(_ApiBase):
 
 class UploadApiTest(_ApiBase):
     def test_returns_static_url(self):
+        from PIL import Image
         from backend import main as backend_main
 
+        buf = io.BytesIO()
+        Image.new("RGB", (16, 16), "green").save(buf, format="PNG")
         with mock.patch.object(backend_main.ai_service, "save_image",
                                return_value=("/static/uploads/x.jpg", "/tmp/x.jpg")):
             res = self.client.post("/api/uploads", files={
-                "file": ("report.jpg", b"fake-bytes", "image/jpeg")})
+                "file": ("report.png", buf.getvalue(), "image/png")})
         self.assertEqual(res.status_code, 200, res.text)
         self.assertEqual(res.json()["url"], "/static/uploads/x.jpg")
+
+    def test_rejects_fake_image_content(self):
+        res = self.client.post("/api/uploads", files={
+            "file": ("report.jpg", b"fake-bytes", "image/jpeg")})
+        self.assertEqual(res.status_code, 400)
+
+    def test_idempotency_key_returns_cached_result(self):
+        from PIL import Image
+        from backend import main as backend_main
+
+        buf = io.BytesIO()
+        Image.new("RGB", (16, 16), "green").save(buf, format="PNG")
+        calls = []
+
+        def fake_save(data, suffix):
+            calls.append(suffix)
+            return "/static/uploads/once.png", "/tmp/once.png"
+
+        with mock.patch.object(backend_main.ai_service, "save_image", side_effect=fake_save):
+            headers = {"Idempotency-Key": "upload-once"}
+            first = self.client.post(
+                "/api/uploads", headers=headers,
+                files={"file": ("report.png", buf.getvalue(), "image/png")})
+            second = self.client.post(
+                "/api/uploads", headers=headers,
+                files={"file": ("report.png", buf.getvalue(), "image/png")})
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(second.status_code, 200, second.text)
+        self.assertEqual(first.json(), second.json())
+        self.assertEqual(len(calls), 1)
 
     def test_rejects_bad_suffix(self):
         res = self.client.post("/api/uploads", files={

@@ -1,0 +1,23 @@
+<view class="login-page">
+  <view class="login-card">
+    <view class="login-title">登录果园管家</view>
+    <view class="login-sub">使用租户账号登录后继续</view>
+
+    <view class="field">
+      <view class="label">租户</view>
+      <input class="input" value="{{tenant}}" data-field="tenant" bindinput="onInput" placeholder="默认 default" />
+    </view>
+    <view class="field">
+      <view class="label">用户名</view>
+      <input class="input" value="{{username}}" data-field="username" bindinput="onInput" placeholder="请输入用户名" />
+    </view>
+    <view class="field">
+      <view class="label">密码</view>
+      <input class="input" password value="{{password}}" data-field="password" bindinput="onInput" placeholder="请输入密码" />
+    </view>
+
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="submit" loading="{{loading}}" bindtap="submit">登录</button>
+    <view class="hint">{{tenant === 'default' ? '演示环境默认租户为 default' : ''}}</view>
+  </view>
+</view>

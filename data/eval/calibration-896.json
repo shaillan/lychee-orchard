@@ -1,0 +1,203 @@
+{
+  "total": 104,
+  "answered": 74,
+  "correct": 65,
+  "answered_correct": 50,
+  "abstained": 30,
+  "accuracy": 0.625,
+  "answered_accuracy": 0.6757,
+  "coverage": 0.7115,
+  "ece": 0.1703,
+  "confidence_mean": 0.8459,
+  "risk_coverage": [
+    {
+      "coverage_pct": 10,
+      "samples": 7,
+      "accuracy": 1.0,
+      "min_confidence": 0.95
+    },
+    {
+      "coverage_pct": 20,
+      "samples": 15,
+      "accuracy": 1.0,
+      "min_confidence": 0.9
+    },
+    {
+      "coverage_pct": 30,
+      "samples": 22,
+      "accuracy": 0.9091,
+      "min_confidence": 0.9
+    },
+    {
+      "coverage_pct": 40,
+      "samples": 30,
+      "accuracy": 0.8667,
+      "min_confidence": 0.9
+    },
+    {
+      "coverage_pct": 50,
+      "samples": 37,
+      "accuracy": 0.8649,
+      "min_confidence": 0.9
+    },
+    {
+      "coverage_pct": 60,
+      "samples": 44,
+      "accuracy": 0.8409,
+      "min_confidence": 0.8
+    },
+    {
+      "coverage_pct": 70,
+      "samples": 52,
+      "accuracy": 0.8077,
+      "min_confidence": 0.8
+    },
+    {
+      "coverage_pct": 80,
+      "samples": 59,
+      "accuracy": 0.7797,
+      "min_confidence": 0.8
+    },
+    {
+      "coverage_pct": 90,
+      "samples": 67,
+      "accuracy": 0.7164,
+      "min_confidence": 0.7
+    },
+    {
+      "coverage_pct": 100,
+      "samples": 74,
+      "accuracy": 0.6757,
+      "min_confidence": 0.6
+    }
+  ],
+  "by_class": [
+    {
+      "label": "非目标",
+      "total": 15,
+      "correct": 15,
+      "recall": 1.0
+    },
+    {
+      "label": "荔枝龟背天牛",
+      "total": 5,
+      "correct": 4,
+      "recall": 0.8
+    },
+    {
+      "label": "健康叶片",
+      "total": 5,
+      "correct": 5,
+      "recall": 1.0
+    },
+    {
+      "label": "荔枝介壳虫",
+      "total": 5,
+      "correct": 4,
+      "recall": 0.8
+    },
+    {
+      "label": "荔枝蓟马",
+      "total": 5,
+      "correct": 1,
+      "recall": 0.2
+    },
+    {
+      "label": "荔枝金龟子",
+      "total": 5,
+      "correct": 3,
+      "recall": 0.6
+    },
+    {
+      "label": "荔枝蝽",
+      "total": 5,
+      "correct": 4,
+      "recall": 0.8
+    },
+    {
+      "label": "荔枝木虱",
+      "total": 5,
+      "correct": 4,
+      "recall": 0.8
+    },
+    {
+      "label": "荔枝炭疽病",
+      "total": 5,
+      "correct": 3,
+      "recall": 0.6
+    },
+    {
+      "label": "荔枝小灰蝶",
+      "total": 5,
+      "correct": 2,
+      "recall": 0.4
+    },
+    {
+      "label": "荔枝吸果夜蛾",
+      "total": 5,
+      "correct": 1,
+      "recall": 0.2
+    },
+    {
+      "label": "荔枝蚜虫",
+      "total": 5,
+      "correct": 4,
+      "recall": 0.8
+    },
+    {
+      "label": "荔枝瘿螨",
+      "total": 5,
+      "correct": 2,
+      "recall": 0.4
+    },
+    {
+      "label": "荔枝藻斑病",
+      "total": 5,
+      "correct": 0,
+      "recall": 0.0
+    },
+    {
+      "label": "健康果实",
+      "total": 4,
+      "correct": 3,
+      "recall": 0.75
+    },
+    {
+      "label": "荔枝煤烟病",
+      "total": 4,
+      "correct": 2,
+      "recall": 0.5
+    },
+    {
+      "label": "荔枝蒂蛀虫",
+      "total": 4,
+      "correct": 4,
+      "recall": 1.0
+    },
+    {
+      "label": "荔枝叶瘿蚊",
+      "total": 4,
+      "correct": 0,
+      "recall": 0.0
+    },
+    {
+      "label": "荔枝尺蠖",
+      "total": 3,
+      "correct": 3,
+      "recall": 1.0
+    },
+    {
+      "label": "荔枝霜疫霉病",
+      "total": 3,
+      "correct": 1,
+      "recall": 0.3333
+    },
+    {
+      "label": "荔枝酸腐病",
+      "total": 2,
+      "correct": 0,
+      "recall": 0.0
+    }
+  ],
+  "source": "data/eval/ab-896.json"
+}

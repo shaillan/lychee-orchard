@@ -218,15 +218,28 @@ Page({
     });
   },
 
-  uploadPhoto(path) {
+  uploadPhoto(path, force) {
     const plot = this.data.plots[this.data.plotIndex];
     const formData = {};
     if (plot) formData.plot_id = String(plot.id);
     if (this.data.days !== '') formData.days_to_harvest = String(this.data.days);
+    if (force) formData.force = 'true';
 
     this.setData({ loading: true, error: '', patrol: null });
     api.upload('/api/recognitions', path, formData)
       .then(r => {
+        // 画质门控：不进入结果卡，先提示重拍；用户可坚持识别
+        if (r.blocked) {
+          this.setData({ loading: false });
+          wx.showModal({
+            title: '照片不够清晰',
+            content: (r.suggestion && r.suggestion.text) || '请重新拍摄',
+            confirmText: '仍然识别',
+            cancelText: '重新拍摄',
+            success: res => { if (res.confirm) this.uploadPhoto(path, true); }
+          });
+          return;
+        }
         this.setData({ result: decorate(r), loading: false });
         this.loadHistory();
       })
@@ -256,7 +269,10 @@ Page({
       }
       const onReady = file => {
         api.upload('/api/recognitions', file, base)
-          .then(r => results.push(r))
+          .then(r => {
+            if (r.blocked) failures.push({ index: index + 1, message: '画质不合格，建议重拍' });
+            else results.push(r);
+          })
           .catch(err => failures.push({ index: index + 1, message: err.message }))
           .then(() => {
             done += 1;
@@ -305,7 +321,7 @@ Page({
         advice: (report.advice || []).slice(0, 3),
         failures: failures || [],
         failureText: failures && failures.length
-          ? failures.length + ' 张识别失败（第 ' + failures.map(f => f.index).join('、') + ' 张）'
+          ? failures.map(f => '第 ' + f.index + ' 张：' + (f.message || '识别失败')).join('；')
           : ''
       }
     });

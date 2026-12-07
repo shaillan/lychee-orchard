@@ -118,7 +118,10 @@ async function loadTrace(){
   if(!code){ document.getElementById('traceResult').innerHTML=''; return; }
   document.getElementById('traceResult').innerHTML = '<div class="card">查询中…</div>';
   try {
-    const r = await fetch('/api/trace/'+encodeURIComponent(code)); if(!r.ok) throw new Error('溯源码不存在');
+    const tenantMatch = location.search.match(/tenant=([^&]+)/);
+    const tenant = tenantMatch ? decodeURIComponent(tenantMatch[1]) : '';
+    const url = '/api/trace/'+encodeURIComponent(code) + (tenant ? '?tenant='+encodeURIComponent(tenant) : '');
+    const r = await fetch(url); if(!r.ok) throw new Error('溯源码不存在');
     const t = await r.json();
     const statusPill = t.status==='released'
       ? '<span class="pill good"><span class="dot"></span>已放行</span>'

@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ORCHARD_DB: ${{ runner.temp }}/orchard-ci.db
+      VISION_PROVIDER: mock
+      WEATHER_ENABLED: "0"
+      AGENT_TRACE: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Python tests
+        run: python -m unittest discover -s tests
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: JavaScript syntax
+        run: node --check frontend/js/mobile.js
+
+      - name: Agent mock evaluation
+        run: python tools/eval_agent.py --planner mock --fail-on-safety-violation

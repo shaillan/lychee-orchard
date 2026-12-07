@@ -8,7 +8,8 @@
     "pages/trace/trace",
     "pages/batches/batches",
     "pages/kb/kb",
-    "pages/kb-detail/kb-detail"
+    "pages/kb-detail/kb-detail",
+    "pages/login/login"
   ],
   "window": {
     "navigationBarTitleText": "智慧果园管家",

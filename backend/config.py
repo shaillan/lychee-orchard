@@ -79,6 +79,120 @@ VISION_CONFIRM = os.environ.get("VISION_CONFIRM", "1").strip().lower() not in (
 )
 VISION_CONFIRM_TIMEOUT = _env_float("VISION_CONFIRM_TIMEOUT", 12.0)
 
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(float(os.environ.get(name, str(default)).strip()))
+    except ValueError:
+        return default
+
+# 送云端前把图片规范化：长边上限（0 = 原样发送）与 JPEG 质量。
+# 客户端已把拍照压到长边 1080，这里再收到 896，单张像素约降 31%；
+# 首轮 / 重问 / 复核共用同一份字节，落盘保存的仍是原图。
+# 若小目标（蓟马、瘿螨）识别回归，先调到 960 / 1024 或设 0 关闭。
+VISION_MAX_SIDE = max(0, _env_int("VISION_MAX_SIDE", 896))
+VISION_JPEG_QUALITY = min(95, max(40, _env_int("VISION_JPEG_QUALITY", 72)))
+
+# 拍摄质量门控：明显失焦/过暗/过小的照片先提示重拍，不发起云端识别。
+# 前端可传 force=true 跳过；关闭后所有照片都会照常送模型。
+PHOTO_QUALITY_ENABLED = os.environ.get("PHOTO_QUALITY_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+
+# 成本控制：并发上限、每日调用额度、熔断。0 表示不限/关闭。
+# 免费档限流频繁，突发流量全部打到上游只会换来更多 429 和重试，
+# 所以这里用信号量把并发压在能稳定拿到结果的范围内。
+VISION_MAX_CONCURRENCY = max(1, _env_int("VISION_MAX_CONCURRENCY", 3))
+VISION_DAILY_CALL_LIMIT = max(0, _env_int("VISION_DAILY_CALL_LIMIT", 0))
+VISION_BREAKER_FAILS = max(0, _env_int("VISION_BREAKER_FAILS", 5))
+VISION_BREAKER_COOLDOWN = _env_float("VISION_BREAKER_COOLDOWN", 120.0)
+
+# 每次视觉调用的成本埋点（JSONL），用于统计调用次数 / 图片像素 / token。
+VISION_METRICS = os.environ.get("VISION_METRICS", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+VISION_METRICS_LOG = (
+    os.environ.get("VISION_METRICS_LOG", "").strip()
+    or str(BASE_DIR / "logs" / "vision_calls.jsonl")
+)
+
+# ---------------------------------------------------------------------------
+# 诊断 Agent：工具层 / 受控编排 / 轨迹
+# ---------------------------------------------------------------------------
+AGENT_ENABLED = os.environ.get("AGENT_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+AGENT_PLANNER = os.environ.get("AGENT_PLANNER", "auto").strip().lower()
+AGENT_API_KEY = os.environ.get("AGENT_API_KEY", "").strip() or VISION_API_KEY
+AGENT_BASE_URL = os.environ.get("AGENT_BASE_URL", "").strip() or VISION_BASE_URL
+AGENT_MODEL = os.environ.get("AGENT_MODEL", "").strip() or VISION_MODEL
+AGENT_TIMEOUT = _env_float("AGENT_TIMEOUT", 20.0)
+AGENT_MAX_STEPS = max(1, _env_int("AGENT_MAX_STEPS", 5))
+AGENT_MAX_TOOL_CALLS = max(1, _env_int("AGENT_MAX_TOOL_CALLS", 8))
+AGENT_MAX_CONSECUTIVE_ERRORS = max(1, _env_int("AGENT_MAX_CONSECUTIVE_ERRORS", 2))
+AGENT_MAX_TOKENS = max(0, _env_int("AGENT_MAX_TOKENS", 1024))
+AGENT_TEMPERATURE = _env_float("AGENT_TEMPERATURE", 0.1)
+AGENT_REPAIR_ATTEMPTS = max(0, _env_int("AGENT_REPAIR_ATTEMPTS", 1))
+AGENT_MAX_RESULT_CHARS = max(500, _env_int("AGENT_MAX_RESULT_CHARS", 4000))
+AGENT_TRACE = os.environ.get("AGENT_TRACE", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+AGENT_TRACE_LOG = (
+    os.environ.get("AGENT_TRACE_LOG", "").strip()
+    or str(BASE_DIR / "logs" / "agent_traces.jsonl")
+)
+AGENT_ALLOW_WRITES = os.environ.get("AGENT_ALLOW_WRITES", "0").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+AGENT_TOOL_TIMEOUT = _env_float("AGENT_TOOL_TIMEOUT", 5.0)
+
+# Planner 协议：json = 手写 JSON-action（默认，兼容任意文本模型）；
+# native = 走供应商原生 tools/tool_calls；auto = 当前按 json 处理。
+AGENT_PLANNER_PROTOCOL = os.environ.get("AGENT_PLANNER_PROTOCOL", "json").strip().lower()
+if AGENT_PLANNER_PROTOCOL not in ("json", "native", "auto"):
+    AGENT_PLANNER_PROTOCOL = "json"
+
+# 提案有效期：过期后不能再确认，必须重新诊断生成新提案。
+AGENT_PROPOSAL_TTL_MINUTES = max(1, _env_int("AGENT_PROPOSAL_TTL_MINUTES", 60))
+
+# Agent 运行记录是否落 SQLite（轨迹仍写 JSONL）。关闭后只保留日志。
+AGENT_PERSIST_RUNS = os.environ.get("AGENT_PERSIST_RUNS", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+
+# ---------------------------------------------------------------------------
+# 最小鉴权：默认关闭，保持比赛/本地演示零配置。
+# 打开后，管理接口（/metrics、/api/admin/*）和 Agent 提案确认需要 X-API-Key。
+# 生产环境应换成 JWT/OAuth2，并补 tenant_id 行级隔离。
+# ---------------------------------------------------------------------------
+AUTH_ENABLED = os.environ.get("AUTH_ENABLED", "0").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY", "").strip()
+JWT_SECRET = os.environ.get("JWT_SECRET", "").strip()
+JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256").strip() or "HS256"
+JWT_ISSUER = os.environ.get("JWT_ISSUER", "lychee-orchard").strip()
+JWT_EXPIRE_MINUTES = max(5, _env_int("JWT_EXPIRE_MINUTES", 720))
+REFRESH_TOKEN_DAYS = max(1, _env_int("REFRESH_TOKEN_DAYS", 30))
+
+# 上传安全：单张图片大小、边长、总像素上限；超出直接 400，不进入识别链路。
+MAX_UPLOAD_MB = max(1, _env_int("MAX_UPLOAD_MB", 10))
+MAX_IMAGE_SIDE = max(1000, _env_int("MAX_IMAGE_SIDE", 12000))
+MAX_IMAGE_PIXELS = max(1_000_000, _env_int("MAX_IMAGE_PIXELS", 40_000_000))
+
+# 进程内限流：按「租户 + IP + 路径」滑动窗口计数，保护贵的接口。
+RATE_LIMIT_ENABLED = os.environ.get("RATE_LIMIT_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+RATE_LIMIT_PER_MINUTE = max(1, _env_int("RATE_LIMIT_PER_MINUTE", 60))
+
+# OpenTelemetry：默认关闭；打开后 HTTP / 视觉 / Agent 工具会生成 span。
+OTEL_ENABLED = os.environ.get("OTEL_ENABLED", "0").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+OTEL_SERVICE_NAME = os.environ.get("OTEL_SERVICE_NAME", "lychee-orchard").strip()
+OTEL_EXPORTER = os.environ.get("OTEL_EXPORTER", "console").strip().lower()
+
 # 自定义视觉 API（约定：POST {image_base64, plot_id} -> {class, confidence, bbox}）
 # 变量名与云端 VISION_API_KEY 分开，否则 auto 模式会把自定义接口误判成云端
 VISION_CUSTOM_URL = os.environ.get("VISION_CUSTOM_URL", "").strip()

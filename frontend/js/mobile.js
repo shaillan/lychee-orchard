@@ -5,6 +5,7 @@
    --------------------------------------------------------------------------- */
 (function () {
   'use strict';
+  console.info('[mobile] build 20261114-scan1');
 
   /* =========================================================================
      一、基础设施
@@ -18,7 +19,8 @@
   const TAB_VIEWS = ['todo', 'plots', 'scan', 'form'];
   const TITLES = {
     todo: '智慧果园管家', plots: '智慧果园管家', scan: '智慧果园管家', form: '智慧果园管家',
-    plot: '地块档案', trace: '品质溯源', batches: '批次二维码', kb: '病虫害知识库', kbDetail: '知识库'
+    plot: '地块档案', trace: '品质溯源', batches: '批次二维码', kb: '病虫害知识库', kbDetail: '知识库',
+    dashboard: '农事看板'
   };
 
   function today() {
@@ -60,7 +62,45 @@
 
   // 统一超时：普通接口 10 秒，图片识别要等云端 AI + 二次确认，单独放宽到 120 秒。
   // 自己建 AbortController 而不是 AbortSignal.timeout，便于把超时翻译成人话。
-  function fetchT(url, opts, timeoutMs) {
+  const AUTH_KEYS = {
+    access: 'lo_access_token', refresh: 'lo_refresh_token',
+    tenant: 'lo_tenant_id', user: 'lo_username'
+  };
+
+  function authHeaders(extra) {
+    const headers = Object.assign({}, extra || {});
+    const token = localStorage.getItem(AUTH_KEYS.access);
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return headers;
+  }
+
+  function clearAuth() {
+    Object.values(AUTH_KEYS).forEach(k => localStorage.removeItem(k));
+  }
+
+  async function tryRefresh() {
+    const refresh = localStorage.getItem(AUTH_KEYS.refresh);
+    const tenant = localStorage.getItem(AUTH_KEYS.tenant) || 'default';
+    if (!refresh) return false;
+    try {
+      const r = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tenant_id: tenant, refresh_token: refresh })
+      });
+      if (!r.ok) { clearAuth(); return false; }
+      const data = await r.json();
+      localStorage.setItem(AUTH_KEYS.access, data.access_token);
+      localStorage.setItem(AUTH_KEYS.refresh, data.refresh_token);
+      localStorage.setItem(AUTH_KEYS.tenant, data.tenant_id);
+      localStorage.setItem(AUTH_KEYS.user, data.username);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function fetchT(url, opts, timeoutMs) {
     const ms = timeoutMs || 10000;
     let signal;
     let timer = null;
@@ -71,17 +111,92 @@
       timer = setTimeout(() => c.abort(), ms);
       signal = c.signal;
     }
-    return fetch(url, Object.assign({}, opts || {}, { signal }))
-      .catch(err => {
-        if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
-          throw new Error('请求超时（超过 ' + Math.round(ms / 1000) + ' 秒），请检查网络后重试');
+    const options = Object.assign({}, opts || {});
+    options.headers = authHeaders(options.headers);
+    try {
+      let response = await fetch(url, Object.assign({}, options, { signal }));
+      if (response.status === 401 && !options._retried && !/\/api\/auth\//.test(url)) {
+        if (await tryRefresh()) {
+          options._retried = true;
+          options.headers = authHeaders(options.headers);
+          response = await fetch(url, Object.assign({}, options, { signal }));
+        } else {
+          showLogin();
         }
-        if (err && err.name === 'TypeError' && /fetch/i.test(err.message || '')) {
-          throw new Error('无法连接服务器，请确认后端已启动（run.py）');
+      }
+      return response;
+    } catch (err) {
+      if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
+        throw new Error('请求超时（超过 ' + Math.round(ms / 1000) + ' 秒），请检查网络后重试');
+      }
+      if (err && err.name === 'TypeError' && /fetch/i.test(err.message || '')) {
+        throw new Error('无法连接服务器，请确认后端已启动（run.py）');
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function showLogin(message) {
+    if ($('#loginMask')) {
+      if (message) $('#loginError').textContent = message;
+      return;
+    }
+    const mask = document.createElement('div');
+    mask.id = 'loginMask';
+    mask.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,40,30,.55);display:flex;align-items:center;justify-content:center;padding:20px;';
+    mask.innerHTML = `
+      <div style="background:#fff;border-radius:16px;padding:22px;width:100%;max-width:360px;box-shadow:0 18px 60px rgba(0,0,0,.25)">
+        <div style="font-size:20px;font-weight:700;color:#1d5a3a;margin-bottom:6px">登录果园管家</div>
+        <div style="font-size:12px;color:#6b7a70;margin-bottom:14px">使用租户账号登录后继续</div>
+        <input id="loginTenant" value="${esc(localStorage.getItem(AUTH_KEYS.tenant) || 'default')}" placeholder="租户（默认 default）" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #cfd8d2;border-radius:8px">
+        <input id="loginUser" placeholder="用户名" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #cfd8d2;border-radius:8px">
+        <input id="loginPass" type="password" placeholder="密码" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #cfd8d2;border-radius:8px">
+        <div id="loginError" style="color:#b42318;font-size:12px;min-height:16px;margin-bottom:8px">${esc(message || '')}</div>
+        <button id="loginBtn" style="width:100%;padding:11px;border:0;border-radius:8px;background:#2f7d4f;color:#fff;font-size:15px;font-weight:600">登录</button>
+      </div>`;
+    document.body.appendChild(mask);
+    const submit = async () => {
+      const tenant = $('#loginTenant').value.trim() || 'default';
+      const username = $('#loginUser').value.trim();
+      const password = $('#loginPass').value;
+      if (!username || !password) { $('#loginError').textContent = '请输入用户名和密码'; return; }
+      $('#loginBtn').disabled = true;
+      try {
+        const r = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tenant_id: tenant, username, password })
+        });
+        if (!r.ok) {
+          $('#loginError').textContent = '用户名或密码错误';
+          return;
         }
-        throw err;
-      })
-      .finally(() => { if (timer) clearTimeout(timer); });
+        const data = await r.json();
+        localStorage.setItem(AUTH_KEYS.access, data.access_token);
+        localStorage.setItem(AUTH_KEYS.refresh, data.refresh_token);
+        localStorage.setItem(AUTH_KEYS.tenant, data.tenant_id);
+        localStorage.setItem(AUTH_KEYS.user, data.username);
+        mask.remove();
+        location.reload();
+      } catch (e) {
+        $('#loginError').textContent = '无法连接服务器';
+      } finally {
+        $('#loginBtn').disabled = false;
+      }
+    };
+    $('#loginBtn').onclick = submit;
+    $('#loginPass').onkeydown = e => { if (e.key === 'Enter') submit(); };
+  }
+
+  async function ensureAuth() {
+    try {
+      const r = await fetch('/api/auth/config');
+      const cfg = await r.json();
+      if (!cfg.auth_enabled) return;
+      if (!localStorage.getItem(AUTH_KEYS.access)) showLogin();
+    } catch (e) { /* 后端未启动时由各页面自己报错 */ }
   }
 
   async function readError(r) {
@@ -154,7 +269,7 @@
   }
 
   function showView(view, param) {
-    const known = ['todo', 'plots', 'scan', 'form', 'plot', 'trace', 'batches', 'kb', 'kbDetail'];
+    const known = ['todo', 'plots', 'scan', 'form', 'plot', 'trace', 'batches', 'kb', 'kbDetail', 'dashboard'];
     if (known.indexOf(view) < 0) { go('todo'); return; }
     currentView = view;
 
@@ -179,7 +294,8 @@
       trace: () => renderTrace(param),
       batches: renderBatches,
       kb: renderKb,
-      kbDetail: () => renderKbDetail(param)
+      kbDetail: () => renderKbDetail(param),
+      dashboard: renderDashboard
     };
     const fn = renderers[view];
     if (fn) Promise.resolve(fn()).catch(err => {
@@ -219,6 +335,14 @@
       <div class="hero">
         <div class="hero-title">智慧果园管家</div>
         <div class="hero-sub">东风荔枝果园 · 从田间到餐桌</div>
+      </div>
+
+      <div class="card kb-entry" onclick="go('dashboard')">
+        <div class="kb-entry-main">
+          <div class="h2" style="margin:0">📊 农事数据看板</div>
+          <div class="small muted">产量 · 用药 · 虫害趋势</div>
+        </div>
+        <span class="picker-arrow">›</span>
       </div>
 
       <div class="quick">
@@ -320,13 +444,258 @@
     } finally { btn.disabled = false; }
   }
 
-  function quickScan() {
-    if (navigator.mediaDevices && window.BarcodeDetector) {
-      toast('请在下方输入溯源码，或使用手机相机扫码打开');
-    } else {
-      toast('当前浏览器不支持扫码，请手动输入溯源码');
+  /* 扫码溯源：本地 jsQR 解码，不依赖 BarcodeDetector，也不访问 CDN。
+     相机可用时实时扫码；否则退化为「拍照 / 相册选图」，最后仍可手动输入。 */
+  let scanSession = null;
+  let jsQrPromise = null;
+
+  // 只在第一次点「扫一扫」时加载解码器，避免每个页面都背 250KB
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (jsQrPromise) return jsQrPromise;
+    jsQrPromise = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = '/assets/js/vendor/jsQR.js';
+      el.async = true;
+      el.onload = () => window.jsQR ? resolve(window.jsQR) : reject(new Error('jsQR 未加载'));
+      el.onerror = () => reject(new Error('jsQR 加载失败'));
+      document.head.appendChild(el);
+    }).catch(err => {
+      jsQrPromise = null;
+      throw err;
+    });
+    return jsQrPromise;
+  }
+
+  function extractTraceCode(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    try {
+      const url = new URL(raw, location.origin);
+      const q = url.searchParams.get('code');
+      if (q) return q.trim();
+      const m = url.pathname.match(/\/trace\/([^/?#]+)/);
+      if (m) return decodeURIComponent(m[1]);
+    } catch (e) { /* 纯文本溯源码 */ }
+    return raw;
+  }
+
+  function scanHint(s, message) {
+    if (s && s.tip) s.tip.textContent = message;
+  }
+
+  // 相机不可用时，除了底部提示，再给一个居中的大按钮，避免用户以为页面坏了
+  function scanCameraFailed(s, message) {
+    scanHint(s, message);
+    if (!s) return;
+    s.cameraFailed = true;
+    if (s.mask) s.mask.classList.add('no-camera');
+    if (s.fallback) s.fallback.classList.remove('hidden');
+  }
+
+  function closeScan() {
+    const s = scanSession;
+    if (!s) return;
+    scanSession = null;
+    if (s.timer) clearInterval(s.timer);
+    if (s.stream) s.stream.getTracks().forEach(t => t.stop());
+    if (s.onKey) document.removeEventListener('keydown', s.onKey);
+    if (s.mask && s.mask.parentNode) s.mask.parentNode.removeChild(s.mask);
+  }
+
+  function scanSucceeded(text) {
+    const code = extractTraceCode(text);
+    if (!code) { scanHint(scanSession, '没有识别到溯源码，请把二维码放进框内'); return; }
+    closeScan();
+    if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* 忽略 */ } }
+    toast('已识别：' + code);
+    go('trace', code);
+  }
+
+  function decodeImage(img) {
+    if (!window.jsQR || !img) return null;
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    const scale = Math.min(1, 1280 / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, cw, ch);
+    const data = ctx.getImageData(0, 0, cw, ch);
+    const hit = window.jsQR(data.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+    return hit && hit.data ? hit.data : null;
+  }
+
+  function loadScanImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+      img.src = url;
+    });
+  }
+
+  function pickScanImage() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    // 不设 capture：让手机同时提供「拍照」和「相册」两个入口
+    document.body.appendChild(input);
+    const done = () => { if (input.parentNode) input.parentNode.removeChild(input); };
+    input.onchange = async () => {
+      const file = input.files && input.files[0];
+      if (!file) { done(); return; }
+      const s = scanSession;
+      scanHint(s, '正在识别图片…');
+      try {
+        await loadJsQR();
+        const img = await loadScanImage(file);
+        const hit = decodeImage(img);
+        if (hit) scanSucceeded(hit);
+        else scanHint(s, '图片里没有找到二维码，换一张，或在下方手动输入');
+      } catch (e) {
+        scanHint(s, '图片读取失败，请换一张，或在下方手动输入');
+      } finally {
+        done();
+      }
+    };
+    input.click();
+  }
+
+  function scanFrame(s) {
+    if (!scanSession || scanSession !== s) return;
+    const v = s.video;
+    if (!v || v.readyState < 2 || !v.videoWidth) return;
+    if (!window.jsQR) { scanHint(s, '扫码组件未加载，请手动输入溯源码'); return; }
+    const w = v.videoWidth;
+    const h = v.videoHeight;
+    const scale = Math.min(1, 720 / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    if (!s.canvas) s.canvas = document.createElement('canvas');
+    const c = s.canvas;
+    c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(v, 0, 0, cw, ch);
+    let data;
+    try { data = ctx.getImageData(0, 0, cw, ch); } catch (e) { return; }
+    const hit = window.jsQR(data.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+    if (hit && hit.data) scanSucceeded(hit.data);
+  }
+
+  async function startCameraScan(s) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      scanCameraFailed(s, '这个浏览器没有开放相机接口，请用下方按钮选图');
+      return;
     }
-    go('trace');
+    const secure = window.isSecureContext
+      || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!secure) {
+      scanCameraFailed(s, '当前地址 ' + location.origin + ' 不是 HTTPS/localhost，浏览器禁止相机；请用下方按钮选图');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+      if (!scanSession || scanSession !== s) {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+      s.stream = stream;
+      s.cameraFailed = false;
+      s.video.srcObject = stream;
+      if (s.mask) s.mask.classList.remove('no-camera');
+      if (s.fallback) s.fallback.classList.add('hidden');
+      scanHint(s, '把二维码放进框内，保持稳定');
+      s.video.play().catch(() => {
+        if (scanSession === s) scanCameraFailed(s, '相机画面无法播放，请用下方按钮选图');
+      });
+      s.timer = setInterval(() => scanFrame(s), 200);
+    } catch (e) {
+      const name = (e && e.name) || '';
+      const tips = {
+        NotAllowedError: '相机权限被拒绝，请在浏览器里允许相机，或点下方按钮选图',
+        PermissionDeniedError: '相机权限被拒绝，请在浏览器里允许相机，或点下方按钮选图',
+        NotFoundError: '没有找到摄像头，请点下方按钮选图',
+        DevicesNotFoundError: '没有找到摄像头，请点下方按钮选图',
+        NotReadableError: '摄像头被其他程序占用，请关闭后重试，或点下方按钮选图',
+        OverconstrainedError: '没有符合要求的摄像头，请点下方按钮选图'
+      };
+      scanCameraFailed(s, tips[name] || ('相机不可用（' + (name || '未知错误') + '），请用下方按钮选图'));
+    }
+  }
+
+  function openScan() {
+    if (scanSession) return;
+    const mask = document.createElement('div');
+    mask.className = 'scan-mask';
+    mask.innerHTML = `
+      <div class="scan-head">
+        <span>扫码溯源</span>
+        <button class="scan-close" type="button" aria-label="关闭">关闭</button>
+      </div>
+      <div class="scan-stage">
+        <video class="scan-video" playsinline muted autoplay></video>
+        <div class="scan-frame"></div>
+        <div class="scan-tip" id="scanTip">把二维码放进框内，保持稳定</div>
+        <div class="scan-fallback hidden" id="scanFallback">
+          <div class="scan-fallback-title">当前环境不能实时扫码</div>
+          <button class="btn" type="button" id="scanFallbackBtn">拍照 / 相册选图</button>
+          <div class="scan-fallback-sub">选一张二维码照片即可，也可以直接输入溯源码</div>
+        </div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn ghost" type="button" id="scanFileBtn">拍照 / 相册选图</button>
+        <button class="btn ghost" type="button" id="scanManualBtn">手动输入</button>
+      </div>`;
+    document.body.appendChild(mask);
+    const s = {
+      mask,
+      video: mask.querySelector('video'),
+      tip: mask.querySelector('#scanTip'),
+      fallback: mask.querySelector('#scanFallback'),
+      stream: null,
+      timer: null,
+      onKey: e => { if (e.key === 'Escape') closeScan(); }
+    };
+    scanSession = s;
+    mask.querySelector('.scan-close').onclick = closeScan;
+    mask.querySelector('#scanFileBtn').onclick = pickScanImage;
+    mask.querySelector('#scanFallbackBtn').onclick = pickScanImage;
+    mask.querySelector('#scanManualBtn').onclick = () => {
+      closeScan();
+      go('trace');
+      setTimeout(() => { const i = $('#traceCode'); if (i) i.focus(); }, 80);
+    };
+    document.addEventListener('keydown', s.onKey);
+    scanHint(s, '正在打开相机…');
+    // 先开相机，保住用户点击手势（iOS Safari 对 getUserMedia 的手势要求更严）
+    startCameraScan(s);
+    loadJsQR()
+      .then(() => {
+        if (scanSession !== s) return;
+        if (!s.cameraFailed && s.stream) scanHint(s, '把二维码放进框内，保持稳定');
+      })
+      .catch(() => {
+        if (scanSession !== s) return;
+        if (s.stream) s.stream.getTracks().forEach(t => t.stop());
+        scanCameraFailed(s, '扫码组件加载失败，请用下方按钮选图或手动输入');
+      });
+  }
+
+  function quickScan() {
+    openScan();
   }
 
   function goRecognition() {
@@ -601,7 +970,9 @@
   const scanState = {
     plotId: '', days: '', preview: '', result: null, patrol: null,
     patrolProgress: '', error: '', busy: false, correcting: false,
-    correctOptions: [], correctValue: '', history: []
+    correctOptions: [], correctValue: '', history: [],
+    lastBlob: null, supplementHint: '',
+    agent: null, agentFor: 0, agentBusy: false, agentError: ''
   };
   const STATUS_TEXT = { pending: '待处置', handled: '已处置', ignored: '已忽略', false_positive: '误判' };
   const STATUS_CLASS = { pending: 'critical', handled: 'good', ignored: 'neutral', false_positive: 'neutral' };
@@ -646,6 +1017,7 @@
             : `<div class="photo-empty"><span class="cam">📷</span><span>点击拍照 / 从相册选择</span><span class="small muted">选多张自动巡园（最多 9 张），上传前压缩至 1080p</span></div>`}
         </div>
         <input type="file" id="scanFile" accept="image/*" multiple class="hidden">
+        <input type="file" id="supplementFile" accept="image/*" class="hidden">
 
         <div class="field mt">
           <span class="label">地块</span>
@@ -672,6 +1044,7 @@
       </div>
 
       <div id="resultBox">${scanState.result ? recognitionHtml(scanState.result) : ''}</div>
+      <div id="agentBox">${scanState.agent && scanState.result && scanState.agentFor === scanState.result.id ? agentHtml(scanState.agent) : ''}</div>
 
       ${scanState.patrolProgress ? `<div class="card muted">${esc(scanState.patrolProgress)}</div>` : ''}
       <div id="patrolBox">${scanState.patrol ? patrolHtml(scanState.patrol) : ''}</div>
@@ -690,7 +1063,14 @@
     const file = $('#scanFile');
     if (file) file.onchange = e => {
       const files = Array.from(e.target.files || []);
+      e.target.value = '';
       if (files.length) onFilesPicked(files);
+    };
+    const supplement = $('#supplementFile');
+    if (supplement) supplement.onchange = e => {
+      const picked = (e.target.files || [])[0];
+      e.target.value = '';
+      if (picked) onSupplementPicked(picked);
     };
     bindHistory();
 
@@ -774,6 +1154,7 @@
     const rawSource = String(r.source || '').split('#')[0];
     let sourceLabel = '本地模拟（未配置 AI Key）';
     if (rawSource === 'demo') sourceLabel = '演示模式';
+    else if (rawSource === 'quality_blocked') sourceLabel = '画质门控（未调用 AI）';
     else if (rawSource.indexOf('mock_fallback') === 0) sourceLabel = '云端调用失败，已降级本地模拟';
     else if (!r.is_mock) sourceLabel = '云端 AI · ' + rawSource;
 
@@ -810,11 +1191,29 @@
       recommendedAction: ra,
       actionLabel: { pesticide: '按建议用药', operation: '人工清除', ignore: '观察（暂不处理）', none: '无需处置' }[ra] || '',
       actionReason: s.action_reason || '',
-      showActions: ra !== 'none'
+      showActions: ra !== 'none',
+      blocked: !!r.blocked,
+      quality: r.quality || s.photo_quality || null,
+      views: r.views || null,
+      supplementOf: r.supplement_of || null
     };
   }
 
   function recognitionHtml(r) {
+    if (r.blocked) {
+      const q = r.quality || {};
+      const metrics = q.metrics || {};
+      return `<div class="card mt" id="resultCard">
+        <div class="head"><span class="title">这张照片看不清</span><span class="pill serious">已拦截，未调用识别</span></div>
+        <div class="pre mt">${esc((r.suggestion && r.suggestion.text) || '照片质量不足，请重新拍摄。')}</div>
+        ${(q.labels || []).length ? `<div class="pills mt">${q.labels.map(l => `<span class="pill serious">${esc(l)}</span>`).join(' ')}</div>` : ''}
+        ${metrics.sharpness != null ? `<div class="small muted mt">清晰度 ${esc(String(metrics.sharpness))} · 亮度 ${esc(String(metrics.brightness))} · 对比度 ${esc(String(metrics.contrast))}</div>` : ''}
+        <div class="row mt">
+          <div class="btn" onclick="retakePhoto()">重新拍一张</div>
+          <div class="btn ghost" onclick="forceRecognize()">仍然识别</div>
+        </div>
+      </div>`;
+    }
     const btnCls = a => (r.recommendedAction === a ? 'btn block mt' : 'btn ghost block mt');
     const pesticides = r.pesticides.map(p => `<span class="pill neutral">${esc(p.name)} · ${p.safe_interval_days}天</span>`).join(' ');
     const warns = r.warnings.map(w => `<div class="alert serious mt"><div class="al-detail">${esc(w)}</div></div>`).join('');
@@ -844,6 +1243,21 @@
       actions = `<div class="mt"><span class="pill good">已处置</span></div>`;
     }
 
+    const canSupplement = r.id && (
+      r.pestClass === '无法判断'
+      || r.confidencePct < 65
+      || (r.views && ['conflict', 'both_uncertain'].indexOf(r.views.status) >= 0)
+    );
+    const supplement = canSupplement ? `
+      <div class="alert warning mt">
+        <div class="al-title">没看清？补拍一张再判断</div>
+        <div class="al-detail">同一处病斑，补拍叶背或果实特写，系统会把两张照片的证据合起来判断。</div>
+        <div class="row mt">
+          <div class="btn ghost" onclick="supplementPhoto('叶背')">补拍叶背</div>
+          <div class="btn ghost" onclick="supplementPhoto('果实特写')">补拍果实</div>
+        </div>
+      </div>` : '';
+
     const correction = (r.pending && scanState.correcting) ? `
       <div class="correct-box mt">
         <div class="small muted">实际类别（可选，选了才计入纠错样本，用于后续微调与评测）</div>
@@ -867,6 +1281,15 @@
       ${r.peakText ? kv('高发期', r.peakText) : ''}
       ${kv('识别来源', r.sourceLabel)}
       ${r.verificationText ? `<div class="mt"><span class="pill ${r.verificationClass}">二次确认：${esc(r.verificationText)}</span></div>` : ''}
+      ${r.views ? `
+        <div class="alert ${r.views.status === 'agree' ? 'good' : (r.views.status === 'conflict' ? 'serious' : 'warning')} mt">
+          <div class="al-title">${{ agree: '双视角一致', conflict: '双视角结论冲突', second_decisive: '补拍后明确', first_only: '补拍未提供更多信息', both_uncertain: '两张都没看清' }[r.views.status] || '双视角融合'}</div>
+          <div class="al-detail">
+            首拍 ${esc(r.views.primary.pest_class)} ${pct(r.views.primary.confidence)}% ·
+            补拍 ${esc(r.views.secondary.pest_class)} ${pct(r.views.secondary.confidence)}%<br>
+            ${esc(r.views.reason)}
+          </div>
+        </div>` : ''}
 
       <div class="pre mt">${esc(r.suggestion.text || '')}</div>
 
@@ -879,9 +1302,82 @@
       ${r.handleTip ? `<div class="alert good mt"><div class="al-title">已写入台账</div><div class="al-detail">${esc(r.handleTip)}</div></div>` : ''}
       ${r.pending && r.showActions ? `<div class="alert good mt"><div class="al-title">系统建议：${esc(r.actionLabel)}</div><div class="al-detail">${esc(r.actionReason)}</div></div>` : ''}
       ${actions}
+      ${supplement}
       ${correction}
       ${r.kbName ? `<div class="btn ghost block mt" data-kbname="${esc(r.kbName)}" onclick="openKbDetail(this.dataset.kbname)">查看「${esc(r.kbName)}」知识库详情</div>` : ''}
+      ${r.id ? `<div class="btn block mt" onclick="runAgentDiagnosis()">查看智能诊断建议</div>` : ''}
     </div>`;
+  }
+
+  const AGENT_ACTION_TEXT = {
+    pesticide: '按建议用药', operation: '人工清除', ignore: '观察（暂不处理）', none: '无需处置'
+  };
+
+  function agentHtml(res) {
+    const a = res.answer || {};
+    const actionText = AGENT_ACTION_TEXT[a.recommended_action] || a.recommended_action || '未知';
+    const statusText = res.status === 'ok' ? '智能诊断完成' : '已用本地规则';
+    const pills = (a.pesticides || []).map(p =>
+      `<span class="pill neutral">${esc(p.name)} · ${esc(String(p.safe_interval_days || '—'))} 天</span>`
+    ).join(' ');
+    const proposal = a.proposal ? `
+      <div class="alert ${a.proposal.allowed ? 'good' : 'warning'} mt">
+        <div class="al-title">待确认用药提案</div>
+        <div class="al-detail">
+          ${esc(a.proposal.payload && a.proposal.payload.pesticide_name || '—')} ·
+          间隔期 ${esc(String(a.proposal.preview && a.proposal.preview.safe_interval_days || '—'))} 天 ·
+          最早可采 ${esc(a.proposal.preview && a.proposal.preview.earliest_harvest_date || '—')}<br>
+          ${a.proposal.allowed ? '请确认后再处置。' : esc(a.proposal.blocked_reason || '提案未通过校验')}
+        </div>
+      </div>` : '';
+    const safety = a.safety ? `
+      <div class="kv"><span class="k">安全间隔期</span>
+        <span class="v"><span class="pill ${a.safety.safe ? 'good' : 'critical'}">${a.safety.safe ? '已过' : '未过 · 还需 ' + esc(String(a.safety.remaining_days || 0)) + ' 天'}</span></span>
+      </div>` : '';
+    const warnings = (a.warnings || []).map(w =>
+      `<div class="alert warning mt"><div class="al-detail">${esc(w)}</div></div>`
+    ).join('');
+    return `<div class="card mt" id="agentCard">
+      <div class="head"><span class="title">智能诊断建议</span><span class="pill ${res.status === 'ok' ? 'good' : 'warning'}">${esc(statusText)}</span></div>
+      ${res.fallback_used ? `<div class="alert warning mt"><div class="al-detail">智能诊断暂不可用，已用本地规则给出建议。</div></div>` : ''}
+      <div class="pre mt">${esc(a.summary || '')}</div>
+      ${kv('建议处置', actionText)}
+      ${a.action_reason ? `<div class="small muted mt">${esc(a.action_reason)}</div>` : ''}
+      ${safety}
+      ${pills ? `<div class="pills mt">${pills}</div>` : ''}
+      ${proposal}
+      ${warnings}
+    </div>`;
+  }
+
+  function runAgentDiagnosis() {
+    const r = scanState.result;
+    if (!r || !r.id || scanState.agentBusy) return;
+    const box = $('#agentBox');
+    if (box) box.innerHTML = '<div class="card mt muted">正在生成诊断建议…</div>';
+    scanState.agentBusy = true;
+    scanState.agentError = '';
+    const days = scanState.days === '' ? null : Number(scanState.days);
+    api.post('/api/agent/diagnose', {
+      recognition_id: r.id,
+      plot_id: (r.raw && r.raw.plot_id) || Number(scanState.plotId) || null,
+      days_to_harvest: Number.isFinite(days) ? days : null,
+      include_trace: false
+    }, 120000)
+      .then(res => {
+        scanState.agent = res;
+        scanState.agentFor = r.id;
+        const target = $('#agentBox');
+        if (target && scanState.result && scanState.result.id === r.id) target.innerHTML = agentHtml(res);
+      })
+      .catch(e => {
+        scanState.agentError = e.message;
+        const target = $('#agentBox');
+        if (target && scanState.result && scanState.result.id === r.id) {
+          target.innerHTML = `<div class="card mt"><div class="error">智能诊断失败：${esc(e.message)}</div></div>`;
+        }
+      })
+      .finally(() => { scanState.agentBusy = false; });
   }
 
   function patrolHtml(p) {
@@ -928,6 +1424,10 @@
 
   async function onFilesPicked(files) {
     if (scanState.busy) return;
+    if (files.length > 9) {
+      toast('一次最多 9 张，已取前 9 张');
+      files = files.slice(0, 9);
+    }
     if (files.length > 1) { runPatrol(files); return; }
     const file = files[0];
     scanState.preview = URL.createObjectURL(file);
@@ -938,6 +1438,7 @@
     paintScan();
     try {
       const blob = await compressImage(file);
+      scanState.lastBlob = blob;
       const body = await api.upload('/api/recognitions', blob, {
         plot_id: scanState.plotId,
         days_to_harvest: scanState.days
@@ -947,10 +1448,73 @@
       paintScan();
       const card = $('#resultCard');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!body.blocked) loadHistory();
+    } catch (e) {
+      scanState.busy = false;
+      scanState.error = e.message || '识别失败';
+      paintScan();
+    }
+  }
+
+  function retakePhoto() {
+    scanState.error = '';
+    pickPhoto();
+  }
+
+  // 用户坚持要识别时仍可跳过画质门控，用同一份 blob 重发，不重复压缩
+  async function forceRecognize() {
+    if (scanState.busy || !scanState.lastBlob) { toast('请重新选择照片'); return; }
+    scanState.busy = true;
+    scanState.error = '';
+    paintScan();
+    try {
+      const body = await api.upload('/api/recognitions', scanState.lastBlob, {
+        plot_id: scanState.plotId,
+        days_to_harvest: scanState.days,
+        force: true
+      });
+      scanState.result = decorateRecognition(body);
+      scanState.busy = false;
+      paintScan();
       loadHistory();
     } catch (e) {
       scanState.busy = false;
       scanState.error = e.message || '识别失败';
+      paintScan();
+    }
+  }
+
+  function supplementPhoto(hint) {
+    scanState.supplementHint = hint || '';
+    if (hint) toast('请拍摄' + hint);
+    const input = $('#supplementFile');
+    if (input) input.click();
+  }
+
+  async function onSupplementPicked(file) {
+    const prior = scanState.result;
+    if (!prior || !prior.id) { onFilesPicked([file]); return; }
+    if (scanState.busy) return;
+    scanState.busy = true;
+    scanState.error = '';
+    paintScan();
+    try {
+      const blob = await compressImage(file);
+      scanState.lastBlob = blob;
+      const body = await api.upload('/api/recognitions', blob, {
+        plot_id: scanState.plotId,
+        days_to_harvest: scanState.days,
+        supplement_of: prior.id
+      });
+      scanState.result = decorateRecognition(body);
+      scanState.busy = false;
+      paintScan();
+      const card = $('#resultCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!body.blocked) loadHistory();
+    } catch (e) {
+      scanState.busy = false;
+      scanState.error = e.message || '补拍识别失败';
       paintScan();
     }
   }
@@ -975,7 +1539,8 @@
           plot_id: scanState.plotId,
           days_to_harvest: scanState.days
         });
-        results.push(r);
+        if (r.blocked) failures.push({ index: i + 1, message: '画质不合格，建议重拍' });
+        else results.push(r);
       } catch (e) {
         failures.push({ index: i + 1, message: e.message });
       }
@@ -1040,7 +1605,7 @@
       focusText: report.focus_plot ? report.focus_plot.plot_name + '（' + report.focus_plot.count + ' 处）' : '',
       advice: (report.advice || []).slice(0, 3),
       failureText: failures && failures.length
-        ? failures.length + ' 张识别失败（第 ' + failures.map(f => f.index).join('、') + ' 张）'
+        ? failures.map(f => '第 ' + f.index + ' 张：' + (f.message || '识别失败')).join('；')
         : ''
     };
   }
@@ -1463,14 +2028,23 @@
   };
   const CONCLUSIONS = ['合格', '不合格', '待复检'];
 
-  async function renderBatches() {
+  async function renderBatches(preserveScroll) {
     const el = $('#view-batches');
-    el.innerHTML = '<div class="card muted">加载中…</div>';
+    // 按钮触发的刷新要停在原地；从路由进入时才回到顶部。
+    // 不能先换成「加载中」卡片：页面高度骤降会让浏览器把滚动位置夹到顶部。
+    const keepY = preserveScroll ? window.scrollY : 0;
+    if (!preserveScroll || !el.querySelector('.card')) {
+      el.innerHTML = '<div class="card muted">加载中…</div>';
+    }
     let rows = [];
     try {
       const res = await Promise.all([api.get('/api/batches'), loadPlots()]);
       rows = res[0] || [];
-    } catch (e) { el.innerHTML = errorCard(e.message, 'renderBatches()'); return; }
+    } catch (e) {
+      el.innerHTML = errorCard(e.message, 'renderBatches()');
+      requestAnimationFrame(() => window.scrollTo(0, keepY));
+      return;
+    }
 
     const plots = plotsCache || [];
     const plotOpts = plots.map(p => `<option value="${p.id}">${esc(p.name)}（${esc(p.variety)}）</option>`).join('');
@@ -1542,6 +2116,8 @@
       ${cards || '<div class="card empty">还没有批次，先生成一个</div>'}`;
 
     batchState.msg = '';
+    // 等浏览器完成新内容的布局后再恢复，避免又按旧高度夹一次
+    requestAnimationFrame(() => window.scrollTo(0, keepY));
   }
 
   function residueFormHtml() {
@@ -1595,21 +2171,21 @@
         ? '批次已生成但被拦截：' + (r.block_reason || '安全间隔期未满')
         : '批次已生成，溯源码：' + r.trace_code + '，二维码已入库';
       plotsCache = null;
-      renderBatches();
-    } catch (e) { batchState.ok = false; batchState.msg = e.message; renderBatches(); }
+      renderBatches(true);
+    } catch (e) { batchState.ok = false; batchState.msg = e.message; renderBatches(true); }
   }
 
   async function coldEvent(batchNo, event) {
     try {
       await api.post('/api/batches/' + encodeURIComponent(batchNo) + '/cold-chain', { event });
       toast('已登记');
-      renderBatches();
+      renderBatches(true);
     } catch (e) { toast(e.message || '登记失败'); }
   }
 
   function toggleResidue(batchNo) {
     batchState.residueFor = batchState.residueFor === batchNo ? '' : batchNo;
-    renderBatches();
+    renderBatches(true);
   }
 
   async function submitResidue() {
@@ -1646,7 +2222,7 @@
       batchState.ok = !r.blocked;
       batchState.msg = r.blocked ? '检测不合格，批次已拦截' : '检测已记录';
       toast(r.blocked ? '已拦截该批次' : '已记录');
-      renderBatches();
+      renderBatches(true);
     } catch (e) { toast(e.message || '提交失败'); }
   }
 
@@ -1978,7 +2554,218 @@
   }
 
   /* =========================================================================
-     十二、启动
+     十二、农事数据看板（移动版）
+     数据来自 /api/dashboard/*，图表沿用纯 CSS 柱状图，不引 ECharts 等第三方库。
+     ========================================================================= */
+  let dashSeq = 0;
+
+  function dashNum(v) {
+    const n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+
+  function dashTile(label, value, sub) {
+    return `<div class="kpi">
+      <div class="kpi-label">${esc(label)}</div>
+      <div class="kpi-value">${esc(value)}</div>
+      ${sub ? `<div class="kpi-sub">${esc(sub)}</div>` : ''}
+    </div>`;
+  }
+
+  function dashEmpty(text) {
+    return `<div class="small muted mt">${esc(text)}</div>`;
+  }
+
+  // 纵轴刻度：固定 4 等分，步长取 1 / 1.5 / 2 / 2.5 … ×10^n 这类好读的数。
+  // counts=true 时步长至少为整数，避免用药/虫害出现 1.5 次这种刻度。
+  function dashTicks(max, counts) {
+    const safeMax = Math.max(Number(max) || 0, counts ? 1 : 0.0001);
+    const raw = safeMax / 4;
+    let mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    if (counts) mag = Math.max(1, mag);
+    const candidates = counts ? [1, 2, 3, 4, 5, 6, 8, 10] : [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    const n = raw / mag;
+    const mult = candidates.find(m => m >= n - 1e-9) || 10;
+    const step = mult * mag;
+    const top = step * 4;
+    return { step, top, ticks: [4, 3, 2, 1, 0].map(k => k * step) };
+  }
+
+  function dashFmt(v) {
+    // 0.30000000000000004 这类浮点尾差和多余的 .0 都去掉
+    return String(Math.round(Number(v) * 100) / 100);
+  }
+
+  function dashYAxis(scale) {
+    return `<div class="chart-y">${scale.ticks.map(t => `<span>${dashFmt(t)}</span>`).join('')}</div>`;
+  }
+
+  function dashGrid(scale) {
+    return `<div class="chart-grid">${scale.ticks.map(() => '<i></i>').join('')}</div>`;
+  }
+
+  function dashLegend(names) {
+    return `<div class="chart-legend">${names.map((name, i) =>
+      `<span class="lg-dot lg-c${(i % 4) + 1}"></span><span>${esc(name)}</span>`
+    ).join('')}</div>`;
+  }
+
+  // 通用堆叠柱：labels 是 x 轴；valuesByCat[c][i] 是第 c 个类别在第 i 根柱上的值。
+  function dashStacked(labels, valuesByCat, names, opts) {
+    const o = opts || {};
+    if (!labels.length || !valuesByCat.length) return dashEmpty(o.emptyText || '暂无数据');
+    const totals = labels.map((_, i) => valuesByCat.reduce((sum, arr) => sum + dashNum(arr[i]), 0));
+    if (!totals.some(v => v > 0)) return dashEmpty(o.emptyText || '暂无数据');
+    const scale = dashTicks(Math.max(...totals), true);
+    const every = o.labelEvery || 1;
+    const cols = labels.map((label, i) => {
+      const total = totals[i];
+      // 柱高按刻度上限归一，和左侧坐标轴对齐；段与段之间用 flex 比例分配，
+      // 避免多次取整后各段加起来超过 100% 溢出。
+      const barH = total ? Math.max(3, Math.round(total / scale.top * 100)) : 0;
+      const segs = valuesByCat.map((arr, c) => {
+        const v = dashNum(arr[i]);
+        if (!v) return '';
+        return `<div class="seg bar-c${(c % 4) + 1}" style="flex:${v} 0 0"></div>`;
+      }).join('');
+      // 从最后一根往回标，保证最新一期一定有标签
+      const showLabel = labels.length <= 6 || (labels.length - 1 - i) % every === 0;
+      return `<div class="bar-col">
+        <div class="bar-val">${total ? dashFmt(total) : ''}</div>
+        <div class="bar-stack">${barH ? `<div class="stack-bar" style="height:${barH}%">${segs}</div>` : ''}</div>
+        <div class="bar-season">${showLabel ? esc(label) : ''}</div>
+      </div>`;
+    }).join('');
+    const cls = labels.length <= 6 ? ' chart-dash sparse' : ' chart-dash';
+    return `<div class="chart${cls}">
+      ${dashYAxis(scale)}${dashGrid(scale)}
+      ${cols}
+    </div>${dashLegend(names)}`;
+  }
+
+  // 产量：按季把各地块的 actual / estimated 求和后画双色柱（与地块档案同一套样式）。
+  // 后端不补齐短数组：缺季的地块按 0 计并给出提示，保证年份轴不被截断。
+  function dashYieldChart(y) {
+    const seasons = ((y && y.seasons) || []).map(String);
+    const series = (y && y.series) || [];
+    if (!seasons.length || !series.length) return dashEmpty('暂无产量数据');
+    const aligned = series.every(x =>
+      (x.actual || []).length === seasons.length && (x.estimated || []).length === seasons.length);
+    const actual = [];
+    const estimated = [];
+    seasons.forEach((_, i) => {
+      actual.push(series.reduce((s, x) => s + dashNum((x.actual || [])[i]), 0) / 1000);
+      estimated.push(series.reduce((s, x) => s + dashNum((x.estimated || [])[i]), 0) / 1000);
+    });
+    if (!actual.some(v => v > 0) && !estimated.some(v => v > 0)) return dashEmpty('暂无产量数据');
+    const hasEst = estimated.some(v => v > 0);
+    const scale = dashTicks(Math.max(...actual, ...estimated), false);
+    const cols = seasons.map((season, i) => {
+      const estH = hasEst && estimated[i] ? Math.max(3, Math.round(estimated[i] / scale.top * 100)) : 0;
+      const actH = actual[i] ? Math.max(3, Math.round(actual[i] / scale.top * 100)) : 0;
+      // 柱顶标实际产量；只有预估的年份不标数字，避免把预估当成实际
+      return `<div class="bar-col">
+        <div class="bar-val">${actual[i] ? dashFmt(actual[i]) : ''}</div>
+        <div class="bar-stack">
+          ${estH ? `<div class="bar bar-est" style="height:${estH}%"></div>` : ''}
+          ${actH ? `<div class="bar bar-act" style="height:${actH}%"></div>` : ''}
+        </div>
+        <div class="bar-season">${esc(season)}</div>
+      </div>`;
+    }).join('');
+    return `<div class="chart chart-dash${seasons.length <= 6 ? ' sparse' : ''}">
+        ${dashYAxis(scale)}${dashGrid(scale)}
+        ${cols}
+      </div>
+      <div class="legend">${hasEst ? '<span class="lg-dot lg-est"></span>预估' : ''}<span class="lg-dot lg-act"></span>实际</div>
+      ${aligned ? '' : '<div class="dash-sub">部分地块缺少往年记录，缺的年份按 0 计</div>'}`;
+  }
+
+  function dashPesticideChart(p) {
+    const allMonths = ((p && p.months) || []).map(String);
+    if (!allMonths.length) return dashEmpty('暂无用药记录');
+    const start = Math.max(0, allMonths.length - 6);
+    const months = allMonths.slice(start);
+    const cats = (p.categories && p.categories.length) ? p.categories : ['杀虫剂', '杀菌剂', '除草剂'];
+    const byName = {};
+    ((p && p.series) || []).forEach(s => { if (s && s.name) byName[s.name] = s; });
+    const values = cats.map(c => months.map((_, i) => {
+      const arr = (byName[c] && byName[c].data) || [];
+      return dashNum(arr[start + i]);
+    }));
+    return dashStacked(months.map(m => m.slice(5) + '月'), values, cats, { emptyText: '暂无用药记录' });
+  }
+
+  function dashPestChart(t) {
+    const allWeeks = ((t && t.weeks) || []).map(String);
+    const series = ((t && t.series) || []).filter(s => s && s.name);
+    if (!allWeeks.length || !series.length) return dashEmpty('近 12 周暂无虫害识别记录');
+    const start = Math.max(0, allWeeks.length - 12);
+    const weeks = allWeeks.slice(start).map(w => w.slice(-5));
+    const top = series.slice(0, 4);
+    const values = top.map(s => weeks.map((_, i) => dashNum((s.data || [])[start + i])));
+    return dashStacked(
+      weeks,
+      values,
+      top.map(s => s.name),
+      { emptyText: '近 12 周暂无虫害识别记录', labelEvery: 2 }
+    );
+  }
+
+  async function renderDashboard() {
+    const el = $('#view-dashboard');
+    if (!el) return;
+    const seq = ++dashSeq;
+    el.innerHTML = '<div class="card mt muted small">数据加载中…</div>';
+    const urls = [
+      '/api/dashboard/summary', '/api/dashboard/yield-trend',
+      '/api/dashboard/pesticide-trend', '/api/dashboard/pest-trend?weeks=12'
+    ];
+    // 一个接口挂了只降级对应的区块，别让整页变成错误页
+    const results = await Promise.all(urls.map(u =>
+      api.get(u).then(d => ({ ok: true, data: d })).catch(err => ({ ok: false, err }))
+    ));
+    if (seq !== dashSeq) return; // 连点「刷新」时丢掉旧响应
+    const [sum, yieldTrend, pesticideTrend, pestTrend] = results;
+    const s = sum.ok ? sum.data : null;
+
+    const kpis = s ? [
+      dashTile('果园规模', `${dashNum(s.plots)} 块 · ${dashNum(s.area_mu)} 亩`, `${dashNum(s.trees)} 株`),
+      dashTile('2026 年产量', `${(dashNum(s.yield_2026_kg) / 1000).toFixed(1)} 吨`, '今年累计'),
+      dashTile('近 7 天识别', `${dashNum(s.recognitions_7d)} 次`, `处置率 ${pct(s.recognition_disposal_rate)}%`),
+      dashTile('近 30 天用药', `${dashNum(s.pesticide_applications_30d)} 次`, `被拦截批次 ${dashNum(s.blocked_batches)}`)
+    ].join('') : '';
+    const summaryError = sum.ok ? '' : `<div class="error mt">看板概览加载失败：${esc(sum.err.message)}</div>
+      <button class="btn ghost small mt" onclick="renderDashboard()">重试</button>`;
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="head">
+          <span class="title">核心指标</span>
+          <span class="btn ghost small" onclick="renderDashboard()">刷新</span>
+        </div>
+        ${kpis ? `<div class="dash-grid">${kpis}</div>` : ''}
+        ${summaryError}
+      </div>
+      <div class="card">
+        <div class="h2">产量趋势（吨）</div>
+        <div class="dash-sub">按季汇总各地块 · 实际 / 预估</div>
+        ${yieldTrend.ok ? dashYieldChart(yieldTrend.data) : dashEmpty('产量数据加载失败')}
+      </div>
+      <div class="card">
+        <div class="h2">用药趋势（次）</div>
+        <div class="dash-sub">近 6 个月 · 按药剂类别堆叠</div>
+        ${pesticideTrend.ok ? dashPesticideChart(pesticideTrend.data) : dashEmpty('用药数据加载失败')}
+      </div>
+      <div class="card">
+        <div class="h2">虫害趋势</div>
+        <div class="dash-sub">近 12 周识别次数 · 已排除健康叶片/果实</div>
+        ${pestTrend.ok ? dashPestChart(pestTrend.data) : dashEmpty('虫害数据加载失败')}
+      </div>`;
+  }
+
+  /* =========================================================================
+     十三、启动
      ========================================================================= */
   function applyFont() {
     const on = localStorage.getItem('fontLarge') === '1';
@@ -1994,12 +2781,17 @@
   window.goRecognition = goRecognition;
   window.todoAction = todoAction;
   window.renderPlots = renderPlots;
+  window.renderDashboard = renderDashboard;
   window.renderScan = renderScan;
   window.renderForm = renderForm;
   window.renderBatches = renderBatches;
   window.renderKb = renderKb;
   window.renderKbDetail = renderKbDetail;
   window.pickPhoto = pickPhoto;
+  window.retakePhoto = retakePhoto;
+  window.forceRecognize = forceRecognize;
+  window.supplementPhoto = supplementPhoto;
+  window.runAgentDiagnosis = runAgentDiagnosis;
   window.runDemo = runDemo;
   window.handleRecognition = handleRecognition;
   window.cancelCorrect = cancelCorrect;
@@ -2023,5 +2815,6 @@
   if (!location.hash) {
     history.replaceState(null, '', '#/todo');
   }
+  ensureAuth();
   route();
 })();
