@@ -13,6 +13,12 @@ from unittest import mock
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+# 兼容 Python 装在盘符根目录的机器（sys.prefix == "E:"）：site-packages 会变成
+# 盘符相对路径，随 E: 盘记住的当前目录漂移。与 run.py / tools 里的兜底一致。
+_site = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "Lib", "site-packages")
+if os.path.isdir(_site) and _site not in sys.path:
+    sys.path.insert(0, _site)
+
 # 必须在导入 backend 之前指定临时数据库，避免污染演示数据
 _TMP = tempfile.mkdtemp(prefix="orchard-test-")
 os.environ["ORCHARD_DB"] = str(Path(_TMP) / "test.db")
@@ -1834,8 +1840,7 @@ class EvalToolTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-        import eval_vision
+        from tools import eval_vision
 
         cls.ev = eval_vision
 

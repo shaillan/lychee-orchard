@@ -2,17 +2,24 @@
 from __future__ import annotations
 
 import io
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+# 兼容 Python 装在盘符根目录的机器（sys.prefix == "E:"）：site-packages 会变成
+# 盘符相对路径，随 E: 盘记住的当前目录漂移。与 run.py / tools 里的兜底一致。
+_site = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "Lib", "site-packages")
+if os.path.isdir(_site) and _site not in sys.path:
+    sys.path.insert(0, _site)
+
 from PIL import Image, ImageOps
 
-TOOLS_DIR = Path(__file__).resolve().parent.parent / "tools"
-sys.path.insert(0, str(TOOLS_DIR))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-import fetch_eval_images as fei  # noqa: E402
+from tools import fetch_eval_images as fei  # noqa: E402
 
 
 def gradient_image(size=(800, 600), mode="RGB"):

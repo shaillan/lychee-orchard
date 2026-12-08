@@ -30,6 +30,11 @@ os.environ["WEATHER_ENABLED"] = "0"
 os.environ["AGENT_TRACE"] = "0"
 sys.path.insert(0, str(BASE_DIR))
 
+_site_packages = os.path.join(os.path.dirname(os.path.abspath(sys.executable)),
+                              "Lib", "site-packages")
+if os.path.isdir(_site_packages) and _site_packages not in sys.path:
+    sys.path.insert(0, _site_packages)
+
 from backend.agent.orchestrator import DiagnosisOrchestrator  # noqa: E402
 from backend.agent.planner import OpenAICompatPlanner, ScriptedPlanner  # noqa: E402
 from backend.agent.registry import ToolOutcome  # noqa: E402

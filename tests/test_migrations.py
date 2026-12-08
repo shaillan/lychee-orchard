@@ -1,12 +1,19 @@
 """Alembic baseline：空库 upgrade head / downgrade base。"""
 from __future__ import annotations
 
+import os
 import sqlite3
 import sys
 import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+
+# 兼容 Python 装在盘符根目录的机器（sys.prefix == "E:"）：site-packages 会变成
+# 盘符相对路径，随 E: 盘记住的当前目录漂移。与 run.py / tools 里的兜底一致。
+_site = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "Lib", "site-packages")
+if os.path.isdir(_site) and _site not in sys.path:
+    sys.path.insert(0, _site)
 
 from alembic import command
 from alembic.config import Config

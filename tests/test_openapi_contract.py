@@ -7,6 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# 兼容 Python 装在盘符根目录的机器（sys.prefix == "E:"）：site-packages 会变成
+# 盘符相对路径，随 E: 盘记住的当前目录漂移。与 run.py / tools 里的兜底一致。
+_site = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "Lib", "site-packages")
+if os.path.isdir(_site) and _site not in sys.path:
+    sys.path.insert(0, _site)
+
 os.environ.setdefault("ORCHARD_DB", str(Path(tempfile.mkdtemp(prefix="orchard-openapi-")) / "db.sqlite"))
 os.environ.setdefault("VISION_PROVIDER", "mock")
 os.environ.setdefault("WEATHER_ENABLED", "0")

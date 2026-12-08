@@ -27,11 +27,12 @@
 
 ```bash
 cd lychee-orchard
+python -V                       # 确认 >= 3.11，且与后面的 pip 是同一个解释器
 python -m venv .venv
 # Windows Git Bash: . .venv/Scripts/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python run.py
 ```
 
