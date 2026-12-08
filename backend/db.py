@@ -32,7 +32,6 @@ CREATE TABLE IF NOT EXISTS plots (
     owner_id      INTEGER,                    -- 同一租户内的用户级归属；NULL = 管理/公共
     created_at    TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_plots_owner ON plots(owner_id);
 
 
 CREATE TABLE IF NOT EXISTS farm_operations (
