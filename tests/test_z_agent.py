@@ -361,6 +361,16 @@ class OrchestratorTest(AgentBase):
         action = parse_action('```json\n{"action":"final","answer":{"summary":"ok"}}\n```')
         self.assertEqual(action.action, "final")
 
+    def test_parse_action_strips_glm_thinking(self):
+        content = (
+            '<think>示例：{"action":"tool","tool":"get_pesticides","args":{}}</think>'
+            '<answer><|begin_of_box|>{"action":"final","answer":'
+            '{"summary":"ok","recommended_action":"none"}}<|end_of_box|></answer>'
+        )
+        action = parse_action(content)
+        self.assertEqual(action.action, "final")
+        self.assertEqual(action.answer.summary, "ok")
+
     def test_native_message_flow_uses_tool_role(self):
         class NativePlanner:
             mode = "native"

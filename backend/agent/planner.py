@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
@@ -43,6 +44,11 @@ class PlannerClient(Protocol):
 
 def parse_action(content: str) -> PlannerAction:
     text = str(content or "").strip()
+    # GLM-4.1V-Thinking 会输出 <think>...</think> 和 <|begin_of_box|> 包裹；
+    # 思维链里可能复述示例 JSON，必须剥掉，否则会误取第一段示例。
+    text = re.sub(r"<think\b.*?</think>", "", text, flags=re.S | re.I).strip()
+    text = re.sub(r"</?answer>", "", text, flags=re.I).strip()
+    text = re.sub(r"<\|[^|]*\|>", "", text).strip()
     if text.startswith("```"):
         lines = [line for line in text.splitlines() if not line.strip().startswith("```")]
         text = "\n".join(lines).strip()

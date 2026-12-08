@@ -26,6 +26,25 @@ function decorateHistory(r) {
 
 const HEALTHY = ['健康叶片', '健康果实'];
 
+// Agent 结果只展示人话结论，不把 trace_id / 工具参数塞进小程序
+function decorateAgent(res) {
+  const a = (res && res.answer) || {};
+  const labels = {
+    pesticide: '按建议用药', operation: '人工清除',
+    ignore: '观察（暂不处理）', none: '无需处置'
+  };
+  return Object.assign({}, res, {
+    statusText: res.status === 'ok' ? '智能诊断完成' : '已用本地规则',
+    actionLabel: labels[a.recommended_action] || '',
+    actionReason: a.action_reason || '',
+    summary: a.summary || '',
+    safety: a.safety || null,
+    pesticides: a.pesticides || [],
+    proposal: a.proposal || null,
+    warnings: a.warnings || []
+  });
+}
+
 // 巡园接口不可用时的本地兜底：结构与后端 patrol.build_patrol_report 对齐
 function localPatrol(patrolId, results, plots) {
   const names = {};
@@ -113,6 +132,7 @@ Page({
     plots: [], plotNames: [], plotIndex: 0,
     pests: [], pestNames: [], pestIndex: 0,
     days: '', preview: '', loading: false, handling: false, error: '', result: null,
+    agent: null, agentFor: 0, agentBusy: false, agentError: '',
     patrol: null, patrolProgress: '',
     correcting: false, correctOptions: [], correctIndex: 0,
     history: []
@@ -154,7 +174,7 @@ Page({
       pest_class: row.detected_class || s.pest_class,
       suggestion: s
     }));
-    this.setData({ result: result, handling: false, error: '' });
+    this.setData({ result: result, handling: false, error: '', agent: null, agentFor: 0, agentError: '' });
     wx.pageScrollTo({ selector: '#resultCard', duration: 200, fail: () => {} });
   },
 
@@ -205,7 +225,7 @@ Page({
           return;
         }
         const path = files[0];
-        this.setData({ preview: path, result: null, patrol: null, error: '' });
+        this.setData({ preview: path, result: null, patrol: null, error: '', agent: null, agentFor: 0 });
         wx.compressImage({
           src: path,
           quality: 70,
@@ -240,7 +260,7 @@ Page({
           });
           return;
         }
-        this.setData({ result: decorate(r), loading: false });
+        this.setData({ result: decorate(r), loading: false, agent: null, agentFor: 0, agentError: '' });
         this.loadHistory();
       })
       .catch(err => this.setData({ error: err.message, loading: false }));
@@ -259,6 +279,7 @@ Page({
     let done = 0;
     this.setData({
       loading: true, error: '', result: null, preview: '', patrol: null,
+      agent: null, agentFor: 0, agentError: '',
       patrolProgress: '正在识别 0/' + paths.length
     });
 
@@ -335,13 +356,35 @@ Page({
     if (plot) body.plot_id = plot.id;
     if (this.data.days !== '') body.days_to_harvest = parseInt(this.data.days, 10);
 
-    this.setData({ loading: true, error: '', result: null, preview: '', patrol: null });
+    this.setData({ loading: true, error: '', result: null, preview: '', patrol: null, agent: null, agentFor: 0, agentError: '' });
     api.request('/api/recognitions/demo', 'POST', body)
       .then(r => {
-        this.setData({ result: decorate(r), loading: false });
+        this.setData({ result: decorate(r), loading: false, agent: null, agentFor: 0, agentError: '' });
         this.loadHistory();
       })
       .catch(err => this.setData({ error: err.message, loading: false }));
+  },
+
+  runAgentDiagnosis() {
+    const r = this.data.result;
+    if (!r || !r.id || this.data.agentBusy) return;
+    const body = { recognition_id: r.id, include_trace: false };
+    if (this.data.days !== '') body.days_to_harvest = parseInt(this.data.days, 10);
+    this.setData({ agentBusy: true, agentError: '', agent: null });
+    wx.showLoading({ title: '智能诊断中' });
+    api.request('/api/agent/diagnose', 'POST', body)
+      .then(res => {
+        this.setData({
+          agent: decorateAgent(res),
+          agentFor: r.id,
+          agentBusy: false
+        });
+      })
+      .catch(err => {
+        this.setData({ agentBusy: false, agentError: err.message || '智能诊断失败' });
+        wx.showToast({ title: err.message || '智能诊断失败', icon: 'none' });
+      })
+      .then(() => wx.hideLoading());
   },
 
   handleRecognition(e) {
@@ -413,7 +456,8 @@ Page({
         this.setData({
           handling: false,
           correcting: false,
-          result: Object.assign({}, r, { status: res.status, pending: false, handleTip: tip })
+          result: Object.assign({}, r, { status: res.status, pending: false, handleTip: tip }),
+          agent: null, agentFor: 0, agentError: ''
         });
         wx.showToast({ title: body.method === 'false_positive' ? '已记录' : '已处置', icon: 'success' });
         this.loadHistory();
