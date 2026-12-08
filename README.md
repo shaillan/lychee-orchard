@@ -1,14 +1,18 @@
 # 智慧果园管家 · 从田间到餐桌
 
-面向赛道一「智慧果园管家」的可运行原型：**微信小程序（果农端）+ Web 管理看板 + 品质溯源**。
+面向「智慧果园管家」赛题的可运行原型：**微信小程序（果农端）+ Web 管理看板 + 品质溯源 + 病虫害识别后端**。
 
-- 后端：Python FastAPI + SQLite（零配置，无需 MySQL/Redis）
-- 果农端：微信小程序（原生 WXML，`miniprogram/`）
-- 管理端：原生 HTML/CSS/JS + ECharts 看板（`frontend/`）
-- AI 识别：任意 OpenAI 兼容的视觉大模型（默认智谱 GLM-4.1V-Thinking-Flash，免费；也可换千问 / 豆包 / 硅基流动），未配置 Key 时自动降级本地模拟，演示不中断
-- 防治建议：本地农药/安全间隔期规则库生成，AI 不直出用药建议
+技术栈与运行形态：
 
-## 四个通关点对应实现
+- 后端：Python 3.11+ / FastAPI / SQLite（WAL），默认单进程运行，无需 MySQL、Redis；
+- 果农端：微信小程序原生 WXML（`miniprogram/`）；
+- 管理端：原生 HTML/CSS/JS + ECharts（`frontend/`）；
+- 视觉识别：调用任意 OpenAI 兼容的 `chat/completions` 视觉模型（默认智谱 `glm-4.1v-thinking-flash`，也可换千问 / 豆包 / 硅基流动 / 本地 Ollama）；未配置 Key 或调用失败时降级为本地模拟，并在结果中标注来源；
+- 防治建议：由 `backend/rules.py` 的本地药剂与安全间隔期规则库生成，视觉模型不直接输出用药建议。
+
+> 定位说明：本项目是单机、单进程的演示原型，重点是业务闭环和工程约束，不是生产集群方案。多实例部署、真实 Postgres 压测、对象存储等不在当前实现范围内，具体边界见「验证与已知限制」。
+
+## 赛题要求与实现对应
 
 | 赛道要求 | 实现 |
 |---|---|
@@ -19,8 +23,14 @@
 
 ## 快速启动（后端）
 
+环境要求：Python 3.11 及以上（CI 在 3.11 上验证，开发机为 3.13）。建议在虚拟环境中安装依赖：
+
 ```bash
 cd lychee-orchard
+python -m venv .venv
+# Windows Git Bash: . .venv/Scripts/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python run.py
 ```
@@ -30,9 +40,10 @@ python run.py
 | http://127.0.0.1:8000 | 果农端 H5（与小程序同版式：今日待办 / 我的果园 / 地块档案 / 拍照识别 / 快速填报 / 批次二维码 / 知识库 / 品质溯源，首页入口可进移动版农事看板） |
 | http://127.0.0.1:8000/dashboard | 农事数据看板（桌面版：产量 / 用药 / 虫害 + 合规明细 + 热力图） |
 | http://127.0.0.1:8000/trace | 品质溯源（扫码或输码，含批次二维码） |
+| http://127.0.0.1:8000/admin | 租户与用户管理（开启鉴权后需管理员登录） |
 | http://127.0.0.1:8000/docs | FastAPI 接口文档 |
 
-首次启动自动建库并写入演示种子数据（3 个地块、5 年产量、农事/用药/识别记录、4 个批次）。
+首次启动会在 `data/orchard.db` 建库，并写入演示种子数据（3 个地块、5 年产量、农事/用药/识别记录、4 个批次）。种子数据只在库为空时写入，重复启动不会追加；删除数据库文件后重启会重新生成。
 
 ## 启动微信小程序
 
@@ -52,9 +63,9 @@ HOST=0.0.0.0 python run.py
 
 ## 接入真实 AI 识别
 
-后端调用的是 **OpenAI 兼容的 `chat/completions` 接口**，任何同类服务都能直接换，不用改代码。
+后端调用的是 **OpenAI 兼容的 `chat/completions` 接口**。切换服务商通常只需改 `VISION_BASE_URL` / `VISION_MODEL` / Key；实际兼容性取决于对方对 OpenAI 请求与响应格式的支持程度。
 
-**默认推荐：智谱 `glm-4.1v-thinking-flash`（免费）**
+**默认配置：智谱 `glm-4.1v-thinking-flash`**（开发期间该模型提供免费额度，是否收费以平台当期政策为准）
 
 1. 在[智谱开放平台](https://open.bigmodel.cn/)手机号注册 → 「API Keys」创建密钥；
 2. 复制 `.env.example` 为 `.env`，填写：
@@ -67,9 +78,9 @@ VISION_FALLBACK_MODEL=glm-4.6v-flash
 VISION_PROVIDER=auto
 ```
 
-> - `glm-4v-flash`（旧版）**不支持 base64 传图**，不能用；
-> - `glm-4.6v-flash` 实测长期返回 `1305 该模型当前访问量过大`，所以默认用 `glm-4.1v-thinking-flash`，并把它配成备选；
-> - 遇到 429/1305 会自动退避重试（1.5s、3s），仍失败才切换备选模型，最后才降级本地模拟。
+> - `glm-4v-flash`（旧版）不支持 base64 传图，不能用于本项目；
+> - 开发期间多次观察到 `glm-4.6v-flash` 返回 `1305 该模型当前访问量过大`，因此默认使用 `glm-4.1v-thinking-flash`，并把前者配为备选；平台限流和可用性会变化，实际以调用结果为准；
+> - 遇到 429 / 1305 会退避重试（1.5s、3s），仍失败才切换备选模型，最后降级为本地模拟。
 
 3. 重启后端。识别结果会标注来源「云端 AI · zhipu:glm-4.1v-thinking-flash」；
    调用失败或未配置 Key 时自动降级为本地模拟，并在结果中标注「本地模拟」。
@@ -78,7 +89,7 @@ VISION_PROVIDER=auto
 
 | 服务商 | `VISION_BASE_URL` | `VISION_MODEL` |
 |---|---|---|
-| 智谱（免费） | `https://open.bigmodel.cn/api/paas/v4/chat/completions` | `glm-4.1v-thinking-flash` |
+| 智谱 | `https://open.bigmodel.cn/api/paas/v4/chat/completions` | `glm-4.1v-thinking-flash` |
 | 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions` | `qwen-vl-plus` |
 | 火山豆包 | `https://ark.cn-beijing.volces.com/api/v3/chat/completions` | 你创建的推理接入点 ID |
 | 硅基流动 | `https://api.siliconflow.cn/v1/chat/completions` | `Qwen/Qwen2.5-VL-7B-Instruct` |
@@ -102,8 +113,9 @@ VISION_PROVIDER=auto
 > `VISION_CONFIRM=0` 可关闭二次确认，`VISION_CONFIRM_TIMEOUT` 调整复核超时。
 >
 > 图片在送云端前会统一纠正 EXIF 方向、转 JPEG，并把长边收到 896（`VISION_MAX_SIDE`，设 0 关闭；
-> `VISION_JPEG_QUALITY` 默认 72）。实测 104 张评测集平均每张约 1.63 次调用、9.1s 中位延迟、
-> 69 万像素中位；每次 HTTP 调用会写一行 JSONL 到 `logs/vision_calls.jsonl`（`VISION_METRICS=0` 关闭）。
+> `VISION_JPEG_QUALITY` 默认 72）。在 104 张自建评测集上（单机、GLM-4.1V-Thinking-Flash、含二次确认）
+> 实测：平均约 1.63 次调用/张、中位延迟约 9.1s、中位约 69 万像素。该结果随网络和模型负载波动，仅作量级参考；
+> 每次 HTTP 调用会写一行 JSONL 到 `logs/vision_calls.jsonl`（`VISION_METRICS=0` 关闭）。
 > 另有并发上限 `VISION_MAX_CONCURRENCY=3`、每日额度 `VISION_DAILY_CALL_LIMIT`、连续失败熔断
 > `VISION_BREAKER_FAILS` / `VISION_BREAKER_COOLDOWN` 三组成本开关，默认值即安全值。
 >
@@ -173,7 +185,7 @@ LZ / P03 / 20260702 / 0001
 
 溯源页与小程序会在「哈希存证链」旁显示徽章：`✅ 链校验通过 · N 条` 或 `❌ 链校验失败 · 第 N 条`。
 
-**现场演示**（工具会自动备份原值）：
+**篡改演示**（脚本会直接修改本地数据库，修改前自动备份原值）：
 
 ```bash
 python tools/hash_chain_demo.py tamper LZ-P03-20260702-0001
@@ -191,9 +203,9 @@ python tools/hash_chain_demo.py restore
 - 合格证独立于页面展示，打印时只输出这一页（A4 纵向），带批次二维码、产地、采收日期、农残检测、用药记录与安全间隔期状态、哈希链校验结果、签字栏；
 - 被拦截的批次会印上红色「已拦截 · 不得销售」并附拦截原因，可直接打印给收购商看复核结果。
 
-## 加分项
+## 扩展能力
 
-### 天气联动预警（免 Key）
+### 天气联动预警（无需额外 Key）
 
 `backend/weather.py` 调用 [Open-Meteo](https://open-meteo.com/) 未来 3 天预报（降雨量 / 降雨概率 / 逐小时湿度），
 判断是否利于「荔枝霜疫霉病」发生；有风险时在 `/api/todos` 里追加一条预警待办，并附「雨前预防」建议。
@@ -228,8 +240,8 @@ python tools/hash_chain_demo.py restore
   检测项与报告照片；`检测` 节点写入哈希链。**结论为「不合格」会把已放行批次改为 `blocked`**；
   「合格」不会自动放行被拦截批次（安全间隔期不可绕过）。
 - **通用上传**：`POST /api/uploads`（JPG/PNG/WEBP）供检测报告、成熟度佐证复用。
-- 溯源页（H5 与小程序）销售段新增「采后冷链」与「农残快检」区块；合格证增加冷链行与农残检测表格。
-- 建批次时 `detection_report` 默认「待检测」，不再写死模板文案。
+- 溯源页（H5 与小程序）销售段包含「采后冷链」与「农残快检」区块；合格证包含冷链行与农残检测表格。
+- 建批次时 `detection_report` 默认值为「待检测」。
 
 ### 巡园报告 + 语音填报
 
@@ -273,27 +285,30 @@ python tools/hash_chain_demo.py restore
 - H5 与小程序「今日待办」顶部都有「大字模式」开关，切换后写入本地存储，所有页面整体放大字号（H5 用 `content.font-lg`，小程序用 `fontClass`），刷新 / 重进保持；
 - H5 页面同时允许双指缩放，浏览器缩放与大字模式可叠加。
 
-## 30 秒演示脚本
+## 演示流程
 
-1. **电子档案** — 小程序「我的果园」：果树分区示意图 + 地块档案；进入地块看农事记录、用药台账、产量趋势。
+以下步骤按推荐顺序排列，使用首次启动写入的种子数据；除特别注明外，只需后端已启动。
+
+1. **电子档案** — 小程序「我的果园」：果树分区示意图 + 地块档案；进入地块查看农事记录、用药台账、产量趋势。
 2. **病虫害识别 + 处置闭环** — 「拍照识别」拍一张叶片（或演示模式选类别）→ 返回类别、置信度、防治建议；
    输入「距采收 5 天」会看到安全间隔期过滤药剂的告警；系统会高亮建议处置并说明理由
-   （如「距采收 5 天，药剂来不及过间隔期 → 建议人工清除」）；点「按建议用药」自动写用药台账并回链本次识别，
+   （如「距采收 5 天，药剂来不及过间隔期 → 建议人工清除」）；点「按建议用药」写用药台账并回链本次识别，
    待办里的「未处置识别」随之销项；也可选「人工清除 / 误判 / 忽略」。
 3. **品质溯源** — 「批次二维码」生成/展示二维码 → 点「扫一扫」对准二维码，或输入 `LZ-P03-20260702-0001`（已放行）
    与 `LZ-P01-20260708-0002`（已拦截），对比三段式溯源与哈希存证链；存证链旁显示「链校验通过 · N 条」。
-   H5 扫码用本地 `jsQR` 解码：相机可用时实时扫；`http://局域网IP` 或相机被拒时自动退化为「拍照 / 相册选图」，仍可手动输码。
-   可选加分演示：改一条存证原文 → 刷新页面 → 徽章变红并指出第几条被篡改。
-   再点「打印合格证」→ 打印预览里只有一页合格证；拦截批次带红色「已拦截 · 不得销售」。
+   H5 扫码使用本地 `jsQR` 解码：相机可用时实时扫；`http://局域网IP` 或相机被拒时自动退化为「拍照 / 相册选图」，仍可手动输码。
+   可选演示：运行 `python tools/hash_chain_demo.py tamper LZ-P03-20260702-0001` 改写一条存证原文 → 刷新页面 →
+   徽章变红并指出第几条被篡改；再运行 `python tools/hash_chain_demo.py restore` 恢复。
+   点「打印合格证」→ 打印预览中只输出一页合格证；拦截批次带红色「已拦截 · 不得销售」。
 4. **数据看板** — 打开 `/dashboard`：产量趋势、用药堆叠、虫害趋势、虫害热力图与拦截警示卡片；
    下方「用药合规明细」表逐条列出最早可采日，点「导出 CSV」可下载给收购商。
-5. **加分演示** — 待办里的「去处置」直达未处置识别记录（识别→处置→销项闭环完整）；
+5. **识别与待办联动** — 待办里的「去处置」直达未处置识别记录（识别→处置→销项闭环完整）；
    联网时待办会出现「天气预警：未来利于霜疫霉病发生」；点顶栏「大字」切换适老化字号。
 6. **采前采后** — 地块页看「采收窗口」（最佳期 / 窗口剩余 / 物候期）；批次页登记「预冷完成 → 装车发运 → 确认到货」，
    离树超 24 小时未预冷会在待办里变成 critical；录入一条「不合格」农残检测，批次立即变「已拦截」，
    溯源页与合格证同步显示检测项与冷链节点。
 7. **巡园与语音** — 识别页一次选多张照片，生成「巡园报告」（异常计数 / 重点地块 / 监测建议）；
-   填报页点麦克风说一句农事备注，自动转成文字。
+   填报页点麦克风说一句农事备注，自动转成文字（需正式 AppID 并完成插件授权，测试号不显示麦克风）。
 
 ## 目录结构
 
@@ -308,9 +323,9 @@ lychee-orchard/
 │   ├── db.py               # SQLite 建表与连接；DATABASE_URL 时切 Postgres
 │   ├── pg.py               # Postgres 适配层：占位符 / RETURNING / schema-per-tenant
 │   ├── services/audit.py   # 登录/提案/租户/地块操作审计
-│   ├── schemas.py          # HTTP 请求模型
+│   ├── schemas.py          # HTTP 请求 / 响应模型
 │   ├── rules.py            # 农药库 + 病虫害知识库 + 防治建议规则引擎
-│   ├── ai_service.py       # Qwen-VL / 自定义 API / 本地模拟三级识别
+│   ├── ai_service.py       # 视觉识别（OpenAI 兼容接口）/ 本地模拟降级
 │   ├── photo_quality.py    # 拍摄质量门控（清晰度/亮度/对比度/分辨率）
 │   ├── traceability.py     # 批次编码 + 哈希链存证
 │   ├── weather.py          # Open-Meteo 天气 → 霜疫霉病风险 / 裂果取数（缓存 + 静默降级）
@@ -334,12 +349,13 @@ lychee-orchard/
 │   └── seed.py             # 演示种子数据
 ├── miniprogram/            # 微信小程序（果农端）
 │   ├── pages/todo|plots|plot|scan|form|trace|batches|kb|kb-detail|login/
-│   └── utils/config.js     # 后端地址（真机预览改这里）
-│       utils/font.js       # 大字模式偏好（本地存储）
+│   └── utils/
+│       ├── config.js       # 后端地址（真机预览改这里）
+│       └── font.js         # 大字模式偏好（本地存储）
 ├── frontend/
-│   ├── mobile.html         # H5 果农端外壳（9 个视图 + 底部 tabBar）
+│   ├── mobile.html         # H5 果农端外壳（多视图 + 底部 tabBar）
 │   ├── css/mobile.css      # 果农端设计系统（与 app.wxss 同一套绿色规范）
-│   ├── js/mobile.js        # H5 路由与 9 个页面逻辑（与小程序逐页对应）
+│   ├── js/mobile.js        # H5 路由与页面逻辑（与小程序逐页对应）
 │   ├── js/vendor/jsQR.js   # 本地二维码解码（Apache-2.0，仅扫一扫时按需加载）
 │   ├── dashboard.html      # 数据看板（ECharts）
 │   ├── admin.html          # 租户管理（登录 / 开通 / 列表）
@@ -354,17 +370,23 @@ lychee-orchard/
 │   ├── make_token.py       # 生成演示 JWT
 │   ├── create_user.py      # 创建租户用户（交互输入密码）
 │   └── eval_agent.py       # 诊断 Agent 轨迹评测：工具 / 参数 / 安全 / 回退
+├── tests/                  # unittest 测试：核心业务 / Agent / 鉴权 / 迁移 / 契约
+├── docs/                   # 设计、评测与项目材料
+├── .github/workflows/ci.yml
 ├── migrations/             # Alembic baseline（SQLite/Postgres 共用定义）
 ├── alembic.ini
 ├── static/                 # echarts.min.js + 上传图片
+├── logs/                   # 视觉调用 / Agent 轨迹 JSONL（运行时生成）
 └── data/
     ├── orchard.db          # SQLite 数据库文件（自动生成）
     └── eval/               # 评测集（图片与 labels.csv 仅本地，不进仓库）
 ```
 
+> `.env`、`data/orchard.db`、`logs/`、评测图片和 `labels.csv` 均已加入 `.gitignore`；仓库只保留 `.env.example`。
+
 ## 鉴权与多租户
 
-默认 `AUTH_ENABLED=0`，本地演示零配置。打开后：
+默认 `AUTH_ENABLED=0`，仅适合本地演示。对外部署应开启鉴权，并同时配置 `JWT_SECRET`（未配置时鉴权接口返回 503）和 `CORS_ORIGINS` 白名单。开启后：
 
 - 业务接口需要 `Authorization: Bearer <JWT>`；
 - JWT 的 `tenant_id` 决定使用哪个数据库：`data/orchard.db`（default）或 `data/tenants/<tenant>.db`；
@@ -377,7 +399,7 @@ lychee-orchard/
 
 ```bash
 # 创建用户（密码交互输入，不进 shell history）
-E:/python.exe tools/create_user.py --tenant default --username farmer --role farmer
+python tools/create_user.py --tenant default --username farmer --role farmer
 
 # 登录拿 access + refresh
 curl -X POST http://127.0.0.1:8000/api/auth/login \
@@ -395,7 +417,7 @@ curl -X POST http://127.0.0.1:8000/api/admin/tenants \
 
 设计、限制和 Postgres 迁移路径见 [docs/tenancy.md](docs/tenancy.md)、[docs/postgres-migration.md](docs/postgres-migration.md)。
 
-## 生产化细节
+## 工程化措施
 
 - **上传校验**：不信任文件名和 `Content-Type`，检查 magic bytes、Pillow 解码、边长与总像素；默认单张 10MB、最长边 12000px、总像素 40MP，超出直接 400。
 - **游标分页**：识别记录、农事记录、用药记录支持 `before_id`，响应头返回 `X-Next-Cursor`，响应体仍是数组，旧前端不用改。
@@ -403,24 +425,41 @@ curl -X POST http://127.0.0.1:8000/api/admin/tenants \
 - **置信度校准**：`tools/calibrate_vision.py` 读取评测 JSON，输出 ECE、risk–coverage 和分类别召回，帮助选择拒答阈值，而不是只盯 Top-1。
 - **错误与健康检查**：统一错误信封 `{code,message,detail,request_id}`；`/healthz`、`/readyz` 可直接接探针。
 - **限流**：上传、识别、巡园 job、Agent 诊断按「租户 + IP + 路径」滑动窗口限流，默认 60 次/分钟，超限返回 429 + `Retry-After`。
-- **幂等**：三个写接口支持 `Idempotency-Key`，重复提交返回第一次结果，内容不一致返回 409。
+- **幂等**：识别创建、通用上传、巡园 job 三个写接口支持 `Idempotency-Key`，重复提交返回第一次结果，内容不一致返回 409。
 - **链路追踪**：`OTEL_ENABLED=1` 时输出 HTTP / 视觉调用 / Agent 工具 span，默认关闭。
-- **接口契约**：全部 JSON 接口都有 `response_model`；核心业务用强类型模型，动态看板/统计用 `extra="allow"`；OpenAPI 契约测试防误删。
-- **CI**：ruff + 核心模块 mypy + unittest + Alembic upgrade/downgrade + Postgres 冒烟 + JS 语法 + Agent mock 评测。
-- **Postgres**：设置 `DATABASE_URL=postgresql://...` 时走 `backend/pg.py` 适配层（psycopg + schema-per-tenant）；本机未接真实 PG 做集成验证。
+- **接口契约**：业务 JSON 接口均有 `response_model`；核心业务用强类型模型，动态看板/统计用 `extra="allow"`；OpenAPI 契约测试逐条检查关键路径与 200 响应 schema。
+- **CI**：ruff + 核心模块 mypy + 228 项 unittest + Alembic upgrade/downgrade + Postgres 16 冒烟 + JS 语法 + Agent mock 评测。
+- **Postgres**：设置 `DATABASE_URL=postgresql://...` 时走 `backend/pg.py` 适配层（psycopg + schema-per-tenant）；当前仅通过适配层单测与 CI 冒烟验证，见「验证与已知限制」。
 - **安全**：登录失败锁定、JWT `kid`、refresh token 清理、CORS 白名单、安全响应头、敏感操作审计。
 - **迁移**：`migrations/` 是 Alembic baseline；SQLite 新库登记 baseline，已有库走 `alembic upgrade head`；启动清理过期 refresh token / 幂等键 / Agent run，和 `backend/db.py` 共用 schema 定义；`DATABASE_URL=sqlite:///... alembic upgrade head` 可从空库建表，Postgres 方言会把 `AUTOINCREMENT/PRAGMA` 换成标准写法。
 
 ```bash
-E:/python.exe tools/calibrate_vision.py \
+python tools/calibrate_vision.py \
   --input data/eval/ab-896.json \
   --out data/eval/calibration-896.md \
   --json data/eval/calibration-896.json
 
 # 空库建表 / 回滚
-DATABASE_URL=sqlite:///data/orchard.db E:/python.exe -m alembic upgrade head
-DATABASE_URL=sqlite:///data/orchard.db E:/python.exe -m alembic downgrade base
+DATABASE_URL=sqlite:///data/orchard.db python -m alembic upgrade head
+DATABASE_URL=sqlite:///data/orchard.db python -m alembic downgrade base
 ```
+
+## 验证与已知限制
+
+**已验证**（截至当前提交）：
+
+- `python -m unittest discover -s tests -v`：228 项测试通过（开发机 Python 3.13.2）；
+- CI 在 Python 3.11 上运行同一测试套件，并执行 ruff、核心模块 mypy、Alembic `upgrade head` / `downgrade base`、Postgres 16 冒烟和 JS 语法检查；
+- `python tools/eval_agent.py --planner mock --fail-on-safety-violation`：确定性 Agent 轨迹评测，要求 0 安全违规；
+- `python tools/eval_vision.py` 可在自建评测集上复现识别指标（需本地图片与 `labels.csv`，两者不入库）。
+
+**未覆盖或明确不支持**：
+
+- Postgres：只有适配层单测和 CI 冒烟，未做真实业务数据迁移、并发压测和长时间运行验证；
+- 多 worker：限流、指标、巡园 job 状态都在进程内，多实例部署会失真；
+- 异步任务：巡园 job 使用线程池，进程重启后不会续跑，只能查询已落库的快照；
+- 哈希链的证明范围：只能证明存证写入后未被修改，不能证明录入时数据本身为真，也不覆盖直接修改业务表的情况（详见「一物一码」）；
+- 小程序语音：测试号无法使用插件，需要正式 AppID 并完成插件授权。
 
 ## 关键设计决策
 
@@ -429,7 +468,7 @@ DATABASE_URL=sqlite:///data/orchard.db E:/python.exe -m alembic downgrade base
    系统还会按「风险等级 + 距采收天数 + 合规药剂」给出**建议处置及理由**并高亮对应按钮，果农确认或改选，避免让用户自己判断。
 2. **安全间隔期自动驱动放行**：批次创建时校验该地块全部用药记录，未过间隔期的批次状态为 `blocked`，不生成销售溯源码。
 3. **哈希链存证**：批次关键节点（种植/管护/销售）写入追加式哈希日志，每条携带上一条哈希；原文一并入库，校验时逐条重算，改任一条即断链并可定位到记录 ID。
-4. **能砍则砍**：不引入时序库、消息队列、区块链；单库 + 单进程即可完整演示。
+4. **能砍则砍**：不引入时序库、消息队列、区块链；默认单库 + 单进程，保证本地可完整运行。代价是横向扩展、跨进程状态共享不在当前范围内。
 
 ## 诊断 Agent（工具层）
 
@@ -443,7 +482,7 @@ DATABASE_URL=sqlite:///data/orchard.db E:/python.exe -m alembic downgrade base
 - 提案可查看、确认、拒绝；确认时重新校验安全间隔期，重复确认幂等；
 - 每次运行写 `logs/agent_traces.jsonl`，并把摘要/步骤落到 `agent_runs` / `agent_steps`；
 - 响应里的 `planner.prompt_version` 与 trace 的 `run_start.extra.prompt_version` 可定位提示词版本；
-- 无 Key、限流或模型不支持纯文本时，自动回退到规则引擎，接口仍返回结构化答案。
+- 无 Key、限流或规划输出无法解析时，自动回退到规则引擎，接口仍返回结构化答案。
 
 ```bash
 curl -s -X POST http://127.0.0.1:8000/api/agent/diagnose \
@@ -453,12 +492,12 @@ curl -s -X POST http://127.0.0.1:8000/api/agent/diagnose \
 # 查看运行轨迹
 curl -s http://127.0.0.1:8000/api/agent/runs/<trace_id>
 
-# 确认用药提案（AUTH_ENABLED=1 时需要 X-API-Key）
+# 确认用药提案（AUTH_ENABLED=1 时需要用户 JWT）
 curl -s -X POST http://127.0.0.1:8000/api/agent/proposals/<proposal_id>/confirm \
   -H "Content-Type: application/json" -d '{"actor":"果农"}'
 
 # 轨迹评测（不访问外网）
-E:/python.exe tools/eval_agent.py --planner mock --fail-on-safety-violation
+python tools/eval_agent.py --planner mock --fail-on-safety-violation
 ```
 
 巡园长任务也支持异步：
@@ -483,7 +522,7 @@ curl -N http://127.0.0.1:8000/api/patrol/jobs/<job_id>/events
 - 视觉与 Agent 的 JSONL 仍在 `logs/vision_calls.jsonl`、`logs/agent_traces.jsonl`；
 - `/healthz` 存活探针，`/readyz` 检查 SQLite 可用性；
 - 统一错误信封：`{code, message, detail, request_id}`，保留旧 `detail` 字段兼容前端；
-- 可选鉴权：`AUTH_ENABLED=1` + `ADMIN_API_KEY`，保护 `/metrics`、`/api/admin/usage` 和提案确认。
+- 可选鉴权：`AUTH_ENABLED=1` 时，`/metrics`、`/api/admin/usage` 需要管理员 JWT 或 `ADMIN_API_KEY`，提案确认需要用户 JWT。
 
 ```bash
 curl -s http://127.0.0.1:8000/metrics | head
@@ -492,7 +531,7 @@ curl -s http://127.0.0.1:8000/api/admin/usage?days=7
 
 说明：指标保存在单进程内，适合当前单 worker 演示；多 worker 部署应换成 Prometheus client / OTLP。指标按事件出现，未发生视觉调用或 Agent 运行时对应 series 不会出现。
 
-CI 在 `.github/workflows/ci.yml`：Python 全量测试 + JS 语法检查 + Agent mock 评测，不依赖 Docker。
+CI 配置在 `.github/workflows/ci.yml`：单元测试、静态检查、迁移往返、Postgres 冒烟、JS 语法检查与 Agent mock 评测，不使用 Docker Compose。
 
 ## 常见问题
 
