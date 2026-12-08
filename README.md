@@ -46,6 +46,10 @@ python run.py
 
 首次启动会在 `data/orchard.db` 建库，并写入演示种子数据（3 个地块、5 年产量、农事/用药/识别记录、4 个批次）。种子数据只在库为空时写入，重复启动不会追加；删除数据库文件后重启会重新生成。
 
+> 下文命令示例默认使用 POSIX shell（Windows 可用 Git Bash，或 Linux/macOS 终端）。
+> PowerShell 中 `curl` 是 `Invoke-WebRequest` 的别名，请改用 `curl.exe`；续行符用反引号而不是 `\`。
+> 示例中的 `<trace_id>`、`<job_id>` 等是占位符，需要替换成真实值。
+
 ## 启动微信小程序
 
 1. 打开**微信开发者工具** → 导入项目 → 目录选择 `lychee-orchard/miniprogram`；
