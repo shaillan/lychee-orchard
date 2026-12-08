@@ -31,6 +31,7 @@ class PlannerReply:
     # 并用 tool_call_id 关联 observation；JSON-action 模式下这两个字段为空。
     assistant_message: dict | None = None
     tool_call_id: str | None = None
+    finish_reason: str | None = None
 
 
 class PlannerClient(Protocol):
@@ -115,6 +116,7 @@ class OpenAICompatPlanner:
                 return PlannerReply(
                     content=content,
                     model=str(body.get("model") or self.model),
+                    finish_reason=choices[0].get("finish_reason"),
                     usage={
                         "prompt_tokens": int(usage.get("prompt_tokens") or 0),
                         "completion_tokens": int(usage.get("completion_tokens") or 0),
@@ -241,6 +243,7 @@ class NativeToolCallingPlanner:
                     return PlannerReply(
                         content=json.dumps(action, ensure_ascii=False),
                         model=str(body.get("model") or self.model),
+                        finish_reason=choices[0].get("finish_reason"),
                         usage=_usage(usage),
                         latency_ms=latency,
                         assistant_message=assistant_message,
@@ -252,6 +255,7 @@ class NativeToolCallingPlanner:
                 return PlannerReply(
                     content=content,
                     model=str(body.get("model") or self.model),
+                    finish_reason=choices[0].get("finish_reason"),
                     usage=_usage(usage),
                     latency_ms=latency,
                     assistant_message=message,

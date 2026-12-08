@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+from .. import access
 from ..db import rows_to_dicts
 
 
@@ -22,9 +23,10 @@ def insert_batch(conn, *, batch_no: str, plot_id: int, variety: str, harvest_dat
 
 
 def list_batches(conn) -> list[dict]:
+    condition, args = access.plot_scope("p")
     return rows_to_dicts(conn.execute(
-        "SELECT b.*, p.name AS plot_name FROM batches b JOIN plots p ON p.id=b.plot_id "
-        "ORDER BY b.created_at DESC"
+        f"SELECT b.*, p.name AS plot_name FROM batches b JOIN plots p ON p.id=b.plot_id "
+        f"WHERE {condition} ORDER BY b.created_at DESC", tuple(args)
     ).fetchall())
 
 

@@ -5,18 +5,21 @@ from fastapi import APIRouter, HTTPException, Request
 
 from .. import auth as auth_module
 from .. import config
-from ..schemas import AuthConfigOut, LoginIn, LogoutIn, MeOut, RefreshIn, TokenOut
+from ..schemas import AuthConfigOut, JsonObject, LoginIn, LogoutIn, MeOut, RefreshIn, TokenOut
 from ..services import users as user_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-def _token_response(tenant_id: str, username: str, role: str) -> TokenOut:
+def _token_response(tenant_id: str, username: str, role: str,
+                    user_id: int | None = None) -> TokenOut:
     try:
-        access = auth_module.create_token(tenant_id, subject=username, role=role)
+        access = auth_module.create_token(
+            tenant_id, subject=username, role=role, user_id=user_id)
     except RuntimeError as exc:
         raise HTTPException(503, str(exc))
-    refresh, _ = user_service.issue_refresh_token(tenant_id, username, role)
+    refresh, _ = user_service.issue_refresh_token(
+        tenant_id, username, role, user_id=user_id)
     return TokenOut(
         access_token=access,
         refresh_token=refresh,
@@ -37,11 +40,15 @@ def auth_config():
 
 @router.post("/login", response_model=TokenOut)
 def login(payload: LoginIn):
-    user = user_service.authenticate(
-        payload.tenant_id, payload.username, payload.password)
+    try:
+        user = user_service.authenticate(
+            payload.tenant_id, payload.username, payload.password)
+    except user_service.AccountLockedError as exc:
+        raise HTTPException(
+            429, str(exc), headers={"Retry-After": str(exc.minutes * 60)})
     if not user:
         raise HTTPException(401, "用户名或密码错误")
-    return _token_response(payload.tenant_id, user["username"], user["role"])
+    return _token_response(payload.tenant_id, user["username"], user["role"], user["id"])
 
 
 @router.post("/refresh", response_model=TokenOut)
@@ -52,10 +59,10 @@ def refresh(payload: RefreshIn):
     except user_service.InvalidRefreshToken as exc:
         raise HTTPException(401, str(exc))
     return _token_response(
-        payload.tenant_id, rotated["username"], rotated["role"])
+        payload.tenant_id, rotated["username"], rotated["role"], rotated.get("user_id"))
 
 
-@router.post("/logout")
+@router.post("/logout", response_model=JsonObject)
 def logout(payload: LogoutIn):
     user_service.revoke_refresh_token(payload.tenant_id, payload.refresh_token)
     return {"status": "ok"}

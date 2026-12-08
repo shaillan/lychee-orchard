@@ -6,7 +6,8 @@ from datetime import date, datetime
 
 from fastapi import HTTPException
 
-from ..db import get_conn, rows_to_dicts, tenant_db_exists
+from .. import access
+from ..db import get_conn, tenant_db_exists
 from ..repositories import batches as repo
 from ..traceability import append_hash, make_batch_no, verify_chain
 from .compliance import compliance_row
@@ -108,7 +109,7 @@ def residue_conclusion(rows: list[dict]) -> str:
 
 def batch_or_404(conn, batch_no: str) -> dict:
     batch = repo.get_by_batch_no(conn, batch_no)
-    if not batch:
+    if not batch or not access.can_access_plot(conn, batch["plot_id"]):
         raise HTTPException(404, "批次不存在")
     return batch
 
@@ -269,7 +270,7 @@ def list_residue_tests(batch_no: str) -> list[dict]:
 def batch_trace_code(batch_no: str) -> str:
     with get_conn() as conn:
         batch = repo.get_by_batch_no(conn, batch_no)
-        if not batch:
+        if not batch or not access.can_access_plot(conn, batch["plot_id"]):
             raise HTTPException(404, "批次不存在")
         return batch["trace_code"]
 
@@ -282,7 +283,12 @@ def get_trace(code: str) -> dict:
         batch = repo.get_by_trace_code(conn, code)
         if not batch:
             raise HTTPException(404, "溯源码不存在")
-        plot = plot_or_404(conn, batch["plot_id"])
+        # 公开溯源按溯源码访问，不做用户级过滤；溯源码本身就是凭证。
+        plot_row = conn.execute(
+            "SELECT * FROM plots WHERE id=?", (batch["plot_id"],)).fetchone()
+        if not plot_row:
+            raise HTTPException(404, "溯源码不存在")
+        plot = dict(plot_row)
         ops = repo.trace_operations(conn, batch["plot_id"], batch["harvest_date"])
         pesticide_count, last_p, pesticides = repo.trace_pesticides(
             conn, batch["plot_id"], batch["harvest_date"])

@@ -15,9 +15,12 @@ import time
 import uuid
 from datetime import datetime
 
-from .. import patrol, tenancy
+from .. import access, patrol, tenancy
+from ..db import get_conn
+from ..repositories import patrol_jobs as job_repo
 from . import patrols as patrol_service
 from . import recognition as recognition_service
+from .plots import PlotNotFoundError, plot_or_404
 
 MAX_FILES = 9
 MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -89,12 +92,20 @@ def create_job(
     patrol_id = (patrol_id or "").strip() or ("p" + uuid.uuid4().hex[:12])
     if not _PATROL_ID_RE.fullmatch(patrol_id):
         raise PatrolJobError("巡园编号只允许字母、数字、下划线、连字符（6~64 位）")
+    if plot_id is not None:
+        try:
+            with get_conn() as conn:
+                plot_or_404(conn, plot_id)
+        except PlotNotFoundError as exc:
+            raise PatrolJobError(str(exc))
 
     job_id = "pj_" + uuid.uuid4().hex[:16]
     tenant = tenancy.current_tenant()
+    identity = access.current()
     job = {
         "job_id": job_id,
         "tenant_id": tenant,
+        "user_id": access.user_id(),
         "patrol_id": patrol_id,
         "status": "queued",
         "total": len(files),
@@ -107,15 +118,18 @@ def create_job(
         "created_at": _now(),
         "updated_at": _now(),
         "cancelled": False,
+        "_identity": identity,
         "_created_ts": time.time(),
         "_finished_ts": None,
     }
     with _LOCK:
         _cleanup_locked()
         _JOBS[job_id] = job
+    with get_conn() as conn:
+        job_repo.upsert(conn, job)
     thread = threading.Thread(
         target=_run_job,
-        args=(job_id, files, plot_id, days_to_harvest, force, patrol_id, tenant),
+        args=(job_id, files, plot_id, days_to_harvest, force, patrol_id, tenant, identity),
         name=f"patrol-{job_id}",
         daemon=True,
     )
@@ -130,6 +144,12 @@ def _update(job_id: str, **fields) -> None:
             return
         job.update(fields)
         job["updated_at"] = _now()
+        snapshot = dict(job)
+    try:
+        with get_conn() as conn:
+            job_repo.upsert(conn, snapshot)
+    except Exception:
+        pass
 
 
 def _run_job(
@@ -140,8 +160,10 @@ def _run_job(
     force: bool,
     patrol_id: str,
     tenant: str,
+    identity: dict,
 ) -> None:
     tenant_token = tenancy.use_tenant(tenant)
+    identity_token = access.set_identity(identity)
     _update(job_id, status="running")
     try:
         for index, (filename, data) in enumerate(files):
@@ -200,35 +222,74 @@ def _run_job(
         _update(job_id, status="failed", error=f"{type(exc).__name__}: {exc}",
                 _finished_ts=time.time())
     finally:
+        access.reset_identity(identity_token)
         tenancy.reset_tenant(tenant_token)
+
+
+def _visible(job: dict, tenant: str) -> bool:
+    if job.get("tenant_id") != tenant:
+        return False
+    if access.is_admin():
+        return True
+    return job.get("user_id") == access.user_id()
 
 
 def get_job(job_id: str) -> dict:
     tenant = tenancy.current_tenant()
     with _LOCK:
         job = _JOBS.get(job_id)
-        if not job or job.get("tenant_id") != tenant:
+        if job and _visible(job, tenant):
+            return _snapshot(job)
+    with get_conn() as conn:
+        row = job_repo.get(conn, job_id)
+        if not row:
             raise PatrolJobNotFoundError("巡园任务不存在或已过期")
-        return _snapshot(job)
+        if row.get("user_id") != access.user_id() and not access.is_admin():
+            raise PatrolJobNotFoundError("巡园任务不存在或已过期")
+        if row["status"] in ("queued", "running"):
+            row["status"] = "failed"
+            row["error"] = "服务重启，任务已中断"
+            row["updated_at"] = _now()
+            job_repo.upsert(conn, row)
+        return row
 
 
 def list_jobs(limit: int = 20) -> list[dict]:
-    tenant = tenancy.current_tenant()
-    with _LOCK:
-        jobs = sorted(
-            (job for job in _JOBS.values() if job.get("tenant_id") == tenant),
-            key=lambda job: job["_created_ts"], reverse=True,
+    with get_conn() as conn:
+        return job_repo.list_jobs(
+            conn, user_id=access.user_id(), admin=access.is_admin(),
+            limit=max(1, min(limit, 100)),
         )
-        return [_snapshot(job) for job in jobs[: max(1, min(limit, 100))]]
 
 
 def cancel_job(job_id: str) -> dict:
     tenant = tenancy.current_tenant()
     with _LOCK:
         job = _JOBS.get(job_id)
-        if not job or job.get("tenant_id") != tenant:
+        if job and _visible(job, tenant):
+            if job["status"] in ("queued", "running"):
+                job["cancelled"] = True
+                job["status"] = "cancelled"
+                job["updated_at"] = _now()
+            snapshot = _snapshot(job)
+        else:
+            snapshot = None
+    if snapshot is not None:
+        with get_conn() as conn:
+            job_repo.upsert(conn, {**snapshot, "user_id": snapshot.get("user_id")})
+        return snapshot
+    with get_conn() as conn:
+        row = job_repo.get(conn, job_id)
+        if not row or (row.get("user_id") != access.user_id() and not access.is_admin()):
             raise PatrolJobNotFoundError("巡园任务不存在或已过期")
-        if job["status"] in ("queued", "running"):
-            job["cancelled"] = True
-            job["updated_at"] = _now()
-        return _snapshot(job)
+        if row["status"] in ("queued", "running"):
+            row["status"] = "cancelled"
+            row["error"] = "用户取消"
+            row["updated_at"] = _now()
+            job_repo.upsert(conn, row)
+        return row
+
+
+def mark_stale_jobs() -> int:
+    with get_conn() as conn:
+        return job_repo.mark_incomplete_failed(conn, _now())

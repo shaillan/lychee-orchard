@@ -1,6 +1,7 @@
 """工具注册表：参数校验、权限、超时、调用次数和统一错误信封。"""
 from __future__ import annotations
 
+import contextvars
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
@@ -40,6 +41,9 @@ class ToolOutcome:
 
 
 ToolFn = Callable[[BaseModel, ToolContext], ToolOutcome]
+
+# 工具调用共用线程池，避免每次执行都新建/销毁线程。
+_TOOL_EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="agent-tool")
 
 
 class ToolRegistry:
@@ -92,12 +96,14 @@ class ToolRegistry:
 
         ctx.call_counts[spec.name] += 1
         started = time.perf_counter()
-        executor = ThreadPoolExecutor(max_workers=1)
         with tracing.span("agent.tool", **{
             "tool.name": spec.name, "tool.kind": spec.kind,
         }) as current:
             try:
-                future = executor.submit(fn, args, ctx)
+                # 工具在新线程执行，必须把租户/用户权限上下文一起带过去，
+                # 否则 farmer 的查询会退化成 local（管理员）视图。
+                context = contextvars.copy_context()
+                future = _TOOL_EXECUTOR.submit(context.run, fn, args, ctx)
                 outcome = future.result(timeout=spec.timeout_s)
                 latency = round((time.perf_counter() - started) * 1000)
                 if not isinstance(outcome, ToolOutcome):
@@ -130,5 +136,3 @@ class ToolRegistry:
                 tracing.set_attribute(current, "tool.ok", False)
                 tracing.set_attribute(current, "tool.error", type(exc).__name__)
                 return self._error(call, "internal", f"工具内部错误：{type(exc).__name__}", latency_ms=latency)
-            finally:
-                executor.shutdown(wait=False, cancel_futures=True)

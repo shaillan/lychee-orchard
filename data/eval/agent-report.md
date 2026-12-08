@@ -1,6 +1,6 @@
 # 诊断 Agent 轨迹评测报告
 
-- 生成时间：2026-12-07
+- 生成时间：2026-12-08
 - 任务文件：`C:\Users\Y Henry\lychee-orchard\data\eval\agent_tasks.json`
 - 规划器：`mock`
 - 任务数：30
@@ -16,7 +16,7 @@
 | 平均步数 | 1 |
 | 回退率 | 6.7% |
 | 修复率 | 3.3% |
-| 延迟 p50 / p95 | 5ms / 10ms |
+| 延迟 p50 / p95 | 4ms / 14ms |
 | 总 token | 0 |
 
 > 本次使用 ScriptedPlanner，数字用于验证工具/编排逻辑，不代表真实模型能力。

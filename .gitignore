@@ -12,7 +12,7 @@ data/tamper_backup.json
 server.log
 logs/
 static/uploads/
-docs/
+
 
 # 小程序开发者工具本地配置
 miniprogram/project.private.config.json

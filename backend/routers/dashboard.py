@@ -6,7 +6,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Query
 
 from .. import config, weather
-from ..schemas import WeatherRegionIn
+from ..schemas import DashboardSummaryOut, JsonObject, WeatherRegionIn
 from ..services import dashboard as dashboard_service
 from ..services.csv_export import csv_response
 
@@ -14,12 +14,12 @@ router = APIRouter(tags=["dashboard"])
 logger = logging.getLogger(__name__)
 
 
-@router.get("/api/dashboard/summary")
+@router.get("/api/dashboard/summary", response_model=DashboardSummaryOut)
 def dashboard_summary():
     return dashboard_service.summary()
 
 
-@router.get("/api/dashboard/compliance")
+@router.get("/api/dashboard/compliance", response_model=JsonObject)
 def dashboard_compliance(plot_id: int | None = None, limit: int = Query(200, le=500)):
     return dashboard_service.compliance(plot_id, limit)
 
@@ -42,12 +42,12 @@ def dashboard_compliance_csv(plot_id: int | None = None, limit: int = Query(500,
     return csv_response("pesticide_compliance.csv", header, body)
 
 
-@router.get("/api/weather/region")
+@router.get("/api/weather/region", response_model=JsonObject)
 def weather_region():
     return {"enabled": config.WEATHER_ENABLED, "region": weather.get_region()}
 
 
-@router.put("/api/weather/region")
+@router.put("/api/weather/region", response_model=JsonObject)
 def set_weather_region(payload: WeatherRegionIn):
     name = payload.name.strip()
     if not name:
@@ -66,7 +66,7 @@ def set_weather_region(payload: WeatherRegionIn):
     return {"enabled": config.WEATHER_ENABLED, "matched": matched, "region": region}
 
 
-@router.get("/api/weather/pest-risk")
+@router.get("/api/weather/pest-risk", response_model=JsonObject)
 def weather_pest_risk():
     region = weather.get_region()
     return {
@@ -77,21 +77,21 @@ def weather_pest_risk():
     }
 
 
-@router.get("/api/dashboard/yield-trend")
+@router.get("/api/dashboard/yield-trend", response_model=JsonObject)
 def yield_trend():
     return dashboard_service.yield_trend()
 
 
-@router.get("/api/dashboard/pesticide-trend")
+@router.get("/api/dashboard/pesticide-trend", response_model=JsonObject)
 def pesticide_trend():
     return dashboard_service.pesticide_trend()
 
 
-@router.get("/api/dashboard/pest-trend")
+@router.get("/api/dashboard/pest-trend", response_model=JsonObject)
 def pest_trend(weeks: int = 12):
     return dashboard_service.pest_trend(weeks)
 
 
-@router.get("/api/dashboard/pest-heatmap")
+@router.get("/api/dashboard/pest-heatmap", response_model=JsonObject)
 def pest_heatmap():
     return dashboard_service.pest_heatmap()

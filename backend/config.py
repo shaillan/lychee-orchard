@@ -134,6 +134,7 @@ AGENT_MAX_TOKENS = max(0, _env_int("AGENT_MAX_TOKENS", 1024))
 AGENT_TEMPERATURE = _env_float("AGENT_TEMPERATURE", 0.1)
 AGENT_REPAIR_ATTEMPTS = max(0, _env_int("AGENT_REPAIR_ATTEMPTS", 1))
 AGENT_MAX_RESULT_CHARS = max(500, _env_int("AGENT_MAX_RESULT_CHARS", 4000))
+AGENT_MAX_CONTEXT_CHARS = max(4000, _env_int("AGENT_MAX_CONTEXT_CHARS", 24000))
 AGENT_TRACE = os.environ.get("AGENT_TRACE", "1").strip().lower() not in (
     "0", "false", "no", "off",
 )
@@ -174,6 +175,24 @@ JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256").strip() or "HS256"
 JWT_ISSUER = os.environ.get("JWT_ISSUER", "lychee-orchard").strip()
 JWT_EXPIRE_MINUTES = max(5, _env_int("JWT_EXPIRE_MINUTES", 720))
 REFRESH_TOKEN_DAYS = max(1, _env_int("REFRESH_TOKEN_DAYS", 30))
+REFRESH_CLEANUP_DAYS = max(1, _env_int("REFRESH_CLEANUP_DAYS", 7))
+LOGIN_MAX_FAILURES = max(1, _env_int("LOGIN_MAX_FAILURES", 5))
+LOGIN_LOCK_MINUTES = max(1, _env_int("LOGIN_LOCK_MINUTES", 15))
+PASSWORD_MIN_LENGTH = max(6, _env_int("PASSWORD_MIN_LENGTH", 8))
+DATA_RETENTION_DAYS = max(7, _env_int("DATA_RETENTION_DAYS", 90))
+AGENT_RUN_RETENTION_DAYS = max(3, _env_int("AGENT_RUN_RETENTION_DAYS", 30))
+IDEMPOTENCY_TTL_DAYS = max(1, _env_int("IDEMPOTENCY_TTL_DAYS", 7))
+CLEANUP_ON_STARTUP = os.environ.get("CLEANUP_ON_STARTUP", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+JWT_KEY_ID = os.environ.get("JWT_KEY_ID", "v1").strip() or "v1"
+
+# CORS：默认只允许本机 H5/看板；局域网或独立前端请改成自己的域名列表。
+_cors = os.environ.get(
+    "CORS_ORIGINS",
+    "http://127.0.0.1:8000,http://localhost:8000",
+).strip()
+CORS_ORIGINS = [x.strip() for x in _cors.split(",") if x.strip()] or ["http://127.0.0.1:8000"]
 
 # 上传安全：单张图片大小、边长、总像素上限；超出直接 400，不进入识别链路。
 MAX_UPLOAD_MB = max(1, _env_int("MAX_UPLOAD_MB", 10))

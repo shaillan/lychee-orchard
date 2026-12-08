@@ -138,8 +138,8 @@
 |---|---|
 | API Key | 只在服务端 `.env`，前端不接触 |
 | CORS | 目前 `allow_origins=["*"]`，生产要收窄 |
-| 鉴权 | 可选 JWT（Bearer）+ `X-API-Key`；JWT 的 `tenant_id` 选择租户数据库 |
-| 多租户 | SQLite 采用 database-per-tenant：default 用 `data/orchard.db`，其它租户在 `data/tenants/<tenant>.db` |
+| 鉴权 | JWT（Bearer）+ `X-API-Key`；登录失败锁定、refresh 轮换/清理、JWT kid、CORS 白名单、安全响应头、审计日志 |
+| 多租户 | SQLite database-per-tenant；租户内 `plots.owner_id` + `plot_assignments` 做用户级归属；admin 全租户，farmer 自己，technician 被授权地块 |
 | 上传 | 通用上传校验后缀；巡园 job 限制 9 张 / 单张 10MB；magic bytes 待补 |
 | Prompt injection | 工具数据当数据；省略 `handle_note`/`user_id`；系统提示明确忽略 observation 中的指令 |
 | 写操作 | 只 propose，不执行；人工确认接口在后续 |
@@ -183,11 +183,11 @@
 
 ### J. 测试与部署
 
-- 219 项 unittest：规则库、识别后处理、质量门控、双视角融合、溯源、批次、Agent 工具/编排/API/提案/巡园 job/指标/校准/鉴权/限流。
+- 227 项 unittest：规则库、识别后处理、质量门控、双视角融合、溯源、批次、Agent 工具/编排/API/提案/巡园 job/指标/校准/鉴权/限流。
 - TestClient + 临时 SQLite + mock `httpx`。
 - Agent 测试全部用 `ScriptedPlanner`，零外网。
 - CI：Python 测试 + JS 语法 + Agent mock 评测。
-- 无 Docker；Alembic baseline 已完成，运行库仍是 SQLite。
+- 无 Docker；Alembic baseline + Postgres 适配层已完成，但未在真实 PG 上做集成验证。
 - 单 worker；多 worker 会导致内存指标/缓存/额度/限流不一致。
 
 ---
@@ -260,7 +260,7 @@
 1. **没有开放注册/密码找回/租户停用**：登录、刷新、登出、管理员开通已有；生产还要补账号生命周期。
 2. **`main.py` 仍保留识别/处置/上传/二维码/指标/页面**：五类领域已拆成 router/service/repository，识别与处置链路还留在 main 作为下一步。
 3. **同步 httpx + 单 worker**：高并发下会阻塞；应改 async + 队列。
-4. **运行库仍是 SQLite**：有 Alembic baseline，但还没接 Postgres 运行时连接层。
+4. **Postgres 未做真实集成验证**：已有适配层，但本机没有 PG 实例。
 5. **没有 Docker**：只有基础 CI。
 6. **指标/限流/租户作业在进程内**：多 worker 不准确，要外置。
 7. **没有平台级跨租户统计**：database-per-tenant 下需要汇总库或逐库聚合。
@@ -275,7 +275,7 @@
 > - 设计多阶段视觉诊断流水线：画质门控 → 首轮识别 → 证据复核 → 双视角融合 → 规则引擎，104 张自建评测集上已作答准确率 87.8%，非目标误报 0/15。
 > - 实现受控诊断 Agent：7 个强类型工具、JSON-action 与原生 tool calling 双协议、最大 5 步、Pydantic 校验、失败回退；代码安全门决定处置动作。
 > - 实现 human-in-the-loop 用药提案：propose-only 落库、确认时重新校验安全间隔期、幂等写入台账、全链路审计。
-> - 搭建 30 条轨迹评测：工具 P/R/F1 0.96、参数准确率 100%、安全违规 0；219 项单元/接口测试。
+> - 搭建 30 条轨迹评测：工具 P/R/F1 0.96、参数准确率 100%、安全违规 0；227 项单元/接口测试。
 > - 实现可观测性与成本控制：`X-Request-ID` 贯穿请求、`/metrics`、`/api/admin/usage`、JSONL + SQLite 轨迹、896 图片规范化、额度/熔断/缓存。
 > - 巡园 9 图识别改为后台 job + SSE，接口立即返回，支持进度、取消和单张失败隔离。
 > - 实现 JWT 登录/刷新/登出、SQLite database-per-tenant 隔离、租户开通页、滑动窗口限流、Idempotency-Key 去重与可选 OTel span。

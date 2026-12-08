@@ -305,7 +305,9 @@ lychee-orchard/
 ├── backend/
 │   ├── main.py             # 应用装配 + 识别/上传/二维码/指标/页面
 │   ├── config.py           # .env + 环境变量
-│   ├── db.py               # SQLite 建表与连接
+│   ├── db.py               # SQLite 建表与连接；DATABASE_URL 时切 Postgres
+│   ├── pg.py               # Postgres 适配层：占位符 / RETURNING / schema-per-tenant
+│   ├── services/audit.py   # 登录/提案/租户/地块操作审计
 │   ├── schemas.py          # HTTP 请求模型
 │   ├── rules.py            # 农药库 + 病虫害知识库 + 防治建议规则引擎
 │   ├── ai_service.py       # Qwen-VL / 自定义 API / 本地模拟三级识别
@@ -317,7 +319,10 @@ lychee-orchard/
 │   ├── patrol.py           # 巡园报告聚合（纯函数）
 │   ├── observability.py    # 进程内指标：HTTP / 视觉调用 / Agent 轨迹
 │   ├── auth.py             # JWT / X-API-Key 鉴权（默认关闭）
+│   ├── access.py           # 用户级地块归属/授权过滤
 │   ├── tenancy.py          # 租户上下文（database-per-tenant）
+│   ├── maintenance.py      # 过期数据清理
+│   ├── migrations.py       # 运行时 Alembic 入口
 │   ├── rate_limit.py       # 进程内滑动窗口限流
 │   ├── idempotency.py      # Idempotency-Key 去重
 │   ├── tracing.py          # 可选 OpenTelemetry span
@@ -366,7 +371,9 @@ lychee-orchard/
 - 采用 database-per-tenant，物理隔离，避免漏加 `tenant_id` 造成越权；
 - 溯源、知识库、健康检查保持公开；非默认租户的二维码会带 `&tenant=`；
 - 管理接口也兼容 `X-API-Key`；
-- 管理员可 `GET/POST /api/admin/tenants` 查看/开通租户。
+- 管理员可 `GET/POST /api/admin/tenants` 查看/开通租户；
+- 租户内还有用户级归属：`plots.owner_id` + `plot_assignments`；`admin` 看全租户，`farmer` 看自己/被授权地块，`technician` 看被授权地块；看板、待办、批次、识别、Agent 查询都会按地块权限过滤；
+- 管理员可在 `GET /api/admin/plots` 查看地块、分配/解除授权、转移 owner，并通过 `GET /api/admin/audit` 查看审计日志。
 
 ```bash
 # 创建用户（密码交互输入，不进 shell history）
@@ -398,7 +405,11 @@ curl -X POST http://127.0.0.1:8000/api/admin/tenants \
 - **限流**：上传、识别、巡园 job、Agent 诊断按「租户 + IP + 路径」滑动窗口限流，默认 60 次/分钟，超限返回 429 + `Retry-After`。
 - **幂等**：三个写接口支持 `Idempotency-Key`，重复提交返回第一次结果，内容不一致返回 409。
 - **链路追踪**：`OTEL_ENABLED=1` 时输出 HTTP / 视觉调用 / Agent 工具 span，默认关闭。
-- **迁移**：`migrations/` 是 Alembic baseline，和 `backend/db.py` 共用 schema 定义；`DATABASE_URL=sqlite:///... alembic upgrade head` 可从空库建表，Postgres 方言会把 `AUTOINCREMENT/PRAGMA` 换成标准写法。
+- **接口契约**：全部 JSON 接口都有 `response_model`；核心业务用强类型模型，动态看板/统计用 `extra="allow"`；OpenAPI 契约测试防误删。
+- **CI**：ruff + 核心模块 mypy + unittest + Alembic upgrade/downgrade + Postgres 冒烟 + JS 语法 + Agent mock 评测。
+- **Postgres**：设置 `DATABASE_URL=postgresql://...` 时走 `backend/pg.py` 适配层（psycopg + schema-per-tenant）；本机未接真实 PG 做集成验证。
+- **安全**：登录失败锁定、JWT `kid`、refresh token 清理、CORS 白名单、安全响应头、敏感操作审计。
+- **迁移**：`migrations/` 是 Alembic baseline；SQLite 新库登记 baseline，已有库走 `alembic upgrade head`；启动清理过期 refresh token / 幂等键 / Agent run，和 `backend/db.py` 共用 schema 定义；`DATABASE_URL=sqlite:///... alembic upgrade head` 可从空库建表，Postgres 方言会把 `AUTOINCREMENT/PRAGMA` 换成标准写法。
 
 ```bash
 E:/python.exe tools/calibrate_vision.py \

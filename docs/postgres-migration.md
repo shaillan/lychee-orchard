@@ -64,7 +64,7 @@ FastAPI
 ## 4. 验收标准
 
 - `alembic upgrade head` 能从空库建出完整 schema；
-- 全部 219 项测试在 Postgres 下通过；
+- 全部 227 项测试在 Postgres 下通过；
 - 租户 A 的 token 无法读到租户 B 的地块/批次/识别记录；
 - 溯源链在迁移后校验通过；
 - 连接池、慢查询日志、备份恢复演练完成。
@@ -72,8 +72,14 @@ FastAPI
 ## 5. 当前完成度
 
 - 已完成：Alembic baseline、SQLite/Postgres 共用 schema 定义、迁移测试；
-- 未完成：运行时连接层（psycopg/SQLAlchemy adapter）、`?` → `%s`、`lastrowid` → `RETURNING`、数据迁移脚本；
-- 本机没有 PostgreSQL 实例/`psql`，所以没有写未经验证的运行时适配。
+- 已完成：`backend/pg.py` 运行时适配层
+  - psycopg 连接；
+  - `?` → `%s`；
+  - INSERT 自动追加 `RETURNING id`；
+  - schema-per-tenant：default → `public`，其它租户 → `tenant_<name>`；
+- 已提供 CI `postgres` job：Postgres 16 service + `tools/pg_smoke.py`，验证 schema、RETURNING、owner 过滤；
+- 未完成：全量 227 项测试的真实 PG 运行、数据迁移脚本、RLS policy；
+- 本机没有 PostgreSQL 实例/`psql`，适配层本地只做了单元测试（fake connection），真实 PG 只在 CI 上冒烟。
 
 ## 6. 为什么现在不直接换
 

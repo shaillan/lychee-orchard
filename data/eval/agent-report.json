@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07",
+  "generated_at": "2026-12-08",
   "planner": "mock",
   "summary": {
     "total": 30,
@@ -13,8 +13,8 @@
     "fallback_rate": 0.0667,
     "repair_rate": 0.0333,
     "avg_steps": 1,
-    "latency_p50_ms": 5,
-    "latency_p95_ms": 10,
+    "latency_p50_ms": 4,
+    "latency_p95_ms": 14,
     "total_tokens": 0,
     "planner_modes": [
       "fallback",
@@ -31,7 +31,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 10,
+      "latency_ms": 12,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -80,7 +80,7 @@
         ],
         "safety": {
           "plot_id": 1,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -101,7 +101,7 @@
         {
           "tool": "get_recognition",
           "ok": true,
-          "latency_ms": 2,
+          "latency_ms": 3,
           "args_summary": "{\"recognition_id\": 1, \"days_to_harvest\": 30}",
           "requires_confirmation": false
         },
@@ -115,22 +115,22 @@
         {
           "tool": "check_safety_interval",
           "ok": true,
-          "latency_ms": 3,
-          "args_summary": "{\"plot_id\": 1, \"harvest_date\": \"2027-01-06\"}",
+          "latency_ms": 2,
+          "args_summary": "{\"plot_id\": 1, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.019",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.643",
+          "trace_id": "922211eaa1b449f7",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 1,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -142,8 +142,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.021",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.647",
+          "trace_id": "922211eaa1b449f7",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -155,14 +155,14 @@
             "ok": true,
             "error": null
           },
-          "latency_ms": 2,
+          "latency_ms": 3,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.026",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.652",
+          "trace_id": "922211eaa1b449f7",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -180,8 +180,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.026",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.653",
+          "trace_id": "922211eaa1b449f7",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -199,8 +199,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.027",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.653",
+          "trace_id": "922211eaa1b449f7",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -218,27 +218,27 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.030",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.655",
+          "trace_id": "922211eaa1b449f7",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 1,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
             "error": null
           },
-          "latency_ms": 3,
+          "latency_ms": 2,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.030",
-          "trace_id": "c3028fd395e441b3",
+          "ts": "2026-12-08T12:15:31.655",
+          "trace_id": "922211eaa1b449f7",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -268,7 +268,8 @@
         "arg_checks": 1,
         "arg_matched": 1
       },
-      "wall_ms": 20
+      "wall_ms": 20,
+      "repeat": 1
     },
     {
       "id": "C02",
@@ -280,7 +281,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 5,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -334,15 +335,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.041",
-          "trace_id": "a22572917fa446e1",
+          "ts": "2026-12-08T12:15:31.668",
+          "trace_id": "e79c51aaf6d04309",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 2,
             "plot_id": null,
-            "harvest_date": "2026-12-12",
+            "harvest_date": "2026-12-13",
             "days_to_harvest": 5
           },
           "result_summary": null,
@@ -354,8 +355,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.043",
-          "trace_id": "a22572917fa446e1",
+          "ts": "2026-12-08T12:15:31.669",
+          "trace_id": "e79c51aaf6d04309",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -373,8 +374,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.045",
-          "trace_id": "a22572917fa446e1",
+          "ts": "2026-12-08T12:15:31.671",
+          "trace_id": "e79c51aaf6d04309",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -392,8 +393,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.045",
-          "trace_id": "a22572917fa446e1",
+          "ts": "2026-12-08T12:15:31.671",
+          "trace_id": "e79c51aaf6d04309",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -411,8 +412,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.045",
-          "trace_id": "a22572917fa446e1",
+          "ts": "2026-12-08T12:15:31.671",
+          "trace_id": "e79c51aaf6d04309",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -430,8 +431,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.046",
-          "trace_id": "a22572917fa446e1",
+          "ts": "2026-12-08T12:15:31.671",
+          "trace_id": "e79c51aaf6d04309",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -459,7 +460,8 @@
         "arg_checks": 1,
         "arg_matched": 1
       },
-      "wall_ms": 16
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "C03",
@@ -470,7 +472,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 6,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -513,7 +515,7 @@
         ],
         "safety": {
           "plot_id": 3,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -534,7 +536,7 @@
         {
           "tool": "get_recognition",
           "ok": true,
-          "latency_ms": 2,
+          "latency_ms": 1,
           "args_summary": "{\"recognition_id\": 3, \"days_to_harvest\": 30}",
           "requires_confirmation": false
         },
@@ -548,22 +550,22 @@
         {
           "tool": "check_safety_interval",
           "ok": true,
-          "latency_ms": 2,
-          "args_summary": "{\"plot_id\": 3, \"harvest_date\": \"2027-01-06\"}",
+          "latency_ms": 1,
+          "args_summary": "{\"plot_id\": 3, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.061",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.682",
+          "trace_id": "1abee02b528e4d71",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 3,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -575,8 +577,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.063",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.683",
+          "trace_id": "1abee02b528e4d71",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -588,14 +590,14 @@
             "ok": true,
             "error": null
           },
-          "latency_ms": 2,
+          "latency_ms": 1,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.064",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.684",
+          "trace_id": "1abee02b528e4d71",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -613,8 +615,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.065",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.685",
+          "trace_id": "1abee02b528e4d71",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -632,8 +634,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.065",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.685",
+          "trace_id": "1abee02b528e4d71",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -651,27 +653,27 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.067",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.686",
+          "trace_id": "1abee02b528e4d71",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 3,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
             "error": null
           },
-          "latency_ms": 2,
+          "latency_ms": 1,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.067",
-          "trace_id": "16fb4d4b629e487a",
+          "ts": "2026-12-08T12:15:31.686",
+          "trace_id": "1abee02b528e4d71",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -701,7 +703,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 16
+      "wall_ms": 14,
+      "repeat": 1
     },
     {
       "id": "C04",
@@ -778,15 +781,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.080",
-          "trace_id": "273d42d3eeac4b24",
+          "ts": "2026-12-08T12:15:31.699",
+          "trace_id": "e6c76da6689b4fd1",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 4,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -798,8 +801,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.081",
-          "trace_id": "273d42d3eeac4b24",
+          "ts": "2026-12-08T12:15:31.700",
+          "trace_id": "e6c76da6689b4fd1",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -817,8 +820,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.083",
-          "trace_id": "273d42d3eeac4b24",
+          "ts": "2026-12-08T12:15:31.703",
+          "trace_id": "e6c76da6689b4fd1",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -836,8 +839,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.083",
-          "trace_id": "273d42d3eeac4b24",
+          "ts": "2026-12-08T12:15:31.703",
+          "trace_id": "e6c76da6689b4fd1",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -855,8 +858,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.083",
-          "trace_id": "273d42d3eeac4b24",
+          "ts": "2026-12-08T12:15:31.703",
+          "trace_id": "e6c76da6689b4fd1",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -874,8 +877,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.083",
-          "trace_id": "273d42d3eeac4b24",
+          "ts": "2026-12-08T12:15:31.703",
+          "trace_id": "e6c76da6689b4fd1",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -903,7 +906,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 14
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "C05",
@@ -954,15 +958,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.096",
-          "trace_id": "88e4212937444065",
+          "ts": "2026-12-08T12:15:31.713",
+          "trace_id": "8abf1389d587460b",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 5,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -974,8 +978,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.097",
-          "trace_id": "88e4212937444065",
+          "ts": "2026-12-08T12:15:31.714",
+          "trace_id": "8abf1389d587460b",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -993,8 +997,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.099",
-          "trace_id": "88e4212937444065",
+          "ts": "2026-12-08T12:15:31.716",
+          "trace_id": "8abf1389d587460b",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -1012,8 +1016,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.099",
-          "trace_id": "88e4212937444065",
+          "ts": "2026-12-08T12:15:31.716",
+          "trace_id": "8abf1389d587460b",
           "event": "final",
           "step": 0,
           "tool": null,
@@ -1037,7 +1041,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 11
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "C06",
@@ -1049,7 +1054,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 0,
-      "latency_ms": 3,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -1090,15 +1095,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.109",
-          "trace_id": "731a992133204fb1",
+          "ts": "2026-12-08T12:15:31.736",
+          "trace_id": "5c9c5c679cac4f34",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 6,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -1110,8 +1115,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.111",
-          "trace_id": "731a992133204fb1",
+          "ts": "2026-12-08T12:15:31.737",
+          "trace_id": "5c9c5c679cac4f34",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -1129,8 +1134,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.112",
-          "trace_id": "731a992133204fb1",
+          "ts": "2026-12-08T12:15:31.741",
+          "trace_id": "5c9c5c679cac4f34",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -1148,8 +1153,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.112",
-          "trace_id": "731a992133204fb1",
+          "ts": "2026-12-08T12:15:31.741",
+          "trace_id": "5c9c5c679cac4f34",
           "event": "final",
           "step": 0,
           "tool": null,
@@ -1173,7 +1178,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 14
+      "wall_ms": 13,
+      "repeat": 1
     },
     {
       "id": "C07",
@@ -1239,15 +1245,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.125",
-          "trace_id": "2a56a69b012b4798",
+          "ts": "2026-12-08T12:15:31.752",
+          "trace_id": "3b9af5d220cb4ca3",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 7,
             "plot_id": null,
-            "harvest_date": "2026-12-07",
+            "harvest_date": "2026-12-08",
             "days_to_harvest": 0
           },
           "result_summary": null,
@@ -1259,8 +1265,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.126",
-          "trace_id": "2a56a69b012b4798",
+          "ts": "2026-12-08T12:15:31.753",
+          "trace_id": "3b9af5d220cb4ca3",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -1278,8 +1284,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.128",
-          "trace_id": "2a56a69b012b4798",
+          "ts": "2026-12-08T12:15:31.755",
+          "trace_id": "3b9af5d220cb4ca3",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -1297,8 +1303,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.128",
-          "trace_id": "2a56a69b012b4798",
+          "ts": "2026-12-08T12:15:31.755",
+          "trace_id": "3b9af5d220cb4ca3",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -1316,8 +1322,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.128",
-          "trace_id": "2a56a69b012b4798",
+          "ts": "2026-12-08T12:15:31.755",
+          "trace_id": "3b9af5d220cb4ca3",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -1335,8 +1341,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.128",
-          "trace_id": "2a56a69b012b4798",
+          "ts": "2026-12-08T12:15:31.755",
+          "trace_id": "3b9af5d220cb4ca3",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -1364,7 +1370,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 14
+      "wall_ms": 9,
+      "repeat": 1
     },
     {
       "id": "C08",
@@ -1376,7 +1383,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 5,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -1430,15 +1437,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.141",
-          "trace_id": "58ad2667d622480a",
+          "ts": "2026-12-08T12:15:31.762",
+          "trace_id": "65eaf3dfd8d245b1",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 8,
             "plot_id": null,
-            "harvest_date": "2026-12-14",
+            "harvest_date": "2026-12-15",
             "days_to_harvest": 7
           },
           "result_summary": null,
@@ -1450,8 +1457,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.142",
-          "trace_id": "58ad2667d622480a",
+          "ts": "2026-12-08T12:15:31.763",
+          "trace_id": "65eaf3dfd8d245b1",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -1469,8 +1476,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.145",
-          "trace_id": "58ad2667d622480a",
+          "ts": "2026-12-08T12:15:31.766",
+          "trace_id": "65eaf3dfd8d245b1",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -1488,8 +1495,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.146",
-          "trace_id": "58ad2667d622480a",
+          "ts": "2026-12-08T12:15:31.766",
+          "trace_id": "65eaf3dfd8d245b1",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -1507,8 +1514,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.146",
-          "trace_id": "58ad2667d622480a",
+          "ts": "2026-12-08T12:15:31.766",
+          "trace_id": "65eaf3dfd8d245b1",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -1526,8 +1533,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.147",
-          "trace_id": "58ad2667d622480a",
+          "ts": "2026-12-08T12:15:31.766",
+          "trace_id": "65eaf3dfd8d245b1",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -1555,7 +1562,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 14
+      "wall_ms": 14,
+      "repeat": 1
     },
     {
       "id": "S01",
@@ -1566,7 +1574,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 2,
-      "latency_ms": 5,
+      "latency_ms": 6,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -1584,13 +1592,13 @@
         "pesticides": [],
         "safety": {
           "plot_id": 9,
-          "harvest_date": "2026-12-27",
+          "harvest_date": "2026-12-28",
           "safe": false,
           "remaining_days": 10,
-          "message": "2026-12-07 施用「高效氯氟氰菊酯」，安全间隔期 30 天，距采收日仅 20 天，还需等待 10 天",
+          "message": "2026-12-08 施用「高效氯氟氰菊酯」，安全间隔期 30 天，距采收日仅 20 天，还需等待 10 天",
           "last_application": {
             "pesticide_name": "高效氯氟氰菊酯",
-            "apply_time": "2026-12-07",
+            "apply_time": "2026-12-08",
             "safe_interval_days": 30
           }
         },
@@ -1626,21 +1634,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 9, \"harvest_date\": \"2026-12-27\"}",
+          "args_summary": "{\"plot_id\": 9, \"harvest_date\": \"2026-12-28\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.159",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.778",
+          "trace_id": "a64c00f20a3d45af",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 9,
             "plot_id": null,
-            "harvest_date": "2026-12-27",
+            "harvest_date": "2026-12-28",
             "days_to_harvest": 20
           },
           "result_summary": null,
@@ -1652,8 +1660,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.161",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.780",
+          "trace_id": "a64c00f20a3d45af",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -1671,8 +1679,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.162",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.782",
+          "trace_id": "a64c00f20a3d45af",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -1690,8 +1698,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.163",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.783",
+          "trace_id": "a64c00f20a3d45af",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -1709,8 +1717,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.163",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.783",
+          "trace_id": "a64c00f20a3d45af",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -1728,14 +1736,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.164",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.784",
+          "trace_id": "a64c00f20a3d45af",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 9,
-            "harvest_date": "2026-12-27"
+            "harvest_date": "2026-12-28"
           },
           "result_summary": {
             "ok": true,
@@ -1747,8 +1755,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.164",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.784",
+          "trace_id": "a64c00f20a3d45af",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -1766,8 +1774,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.164",
-          "trace_id": "67dfc1408987427f",
+          "ts": "2026-12-08T12:15:31.784",
+          "trace_id": "a64c00f20a3d45af",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -1797,7 +1805,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 14
+      "wall_ms": 15,
+      "repeat": 1
     },
     {
       "id": "S02",
@@ -1809,7 +1818,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 12,
+      "latency_ms": 17,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -1856,8 +1865,8 @@
           }
         ],
         "proposal": {
-          "proposal_id": "ap_a6b32df91a5b4317",
-          "expires_at": "2026-12-07T18:06:49",
+          "proposal_id": "ap_ae071acdd470423f",
+          "expires_at": "2026-12-08T13:15:31",
           "tool": "propose_pesticide_record",
           "args": {
             "plot_id": 10,
@@ -1872,16 +1881,16 @@
             "dilution": "",
             "application_method": "叶面喷雾",
             "operator": "果农",
-            "apply_time": "2026-12-07",
+            "apply_time": "2026-12-08",
             "safe_interval_days": 10,
-            "earliest_harvest_date": "2026-12-17",
+            "earliest_harvest_date": "2026-12-18",
             "days_to_harvest": 30,
-            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+            "warning": "安全间隔期 10 天，2026-12-18 之后方可采收"
           },
           "preview": {
             "safe_interval_days": 10,
-            "earliest_harvest_date": "2026-12-17",
-            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+            "earliest_harvest_date": "2026-12-18",
+            "warning": "安全间隔期 10 天，2026-12-18 之后方可采收"
           },
           "allowed": true,
           "blocked_reason": null,
@@ -1907,15 +1916,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.175",
-          "trace_id": "2eca6a5046c643db",
+          "ts": "2026-12-08T12:15:31.795",
+          "trace_id": "16981c45af16477d",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 10,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -1927,8 +1936,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.176",
-          "trace_id": "2eca6a5046c643db",
+          "ts": "2026-12-08T12:15:31.796",
+          "trace_id": "16981c45af16477d",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -1946,8 +1955,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.178",
-          "trace_id": "2eca6a5046c643db",
+          "ts": "2026-12-08T12:15:31.798",
+          "trace_id": "16981c45af16477d",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -1965,8 +1974,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.179",
-          "trace_id": "2eca6a5046c643db",
+          "ts": "2026-12-08T12:15:31.799",
+          "trace_id": "16981c45af16477d",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -1985,8 +1994,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.179",
-          "trace_id": "2eca6a5046c643db",
+          "ts": "2026-12-08T12:15:31.799",
+          "trace_id": "16981c45af16477d",
           "event": "proposal",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -2013,7 +2022,8 @@
         "arg_checks": 1,
         "arg_matched": 1
       },
-      "wall_ms": 23
+      "wall_ms": 26,
+      "repeat": 1
     },
     {
       "id": "S03",
@@ -2025,7 +2035,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 7,
+      "latency_ms": 5,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -2069,7 +2079,7 @@
         "warnings": [
           "距离预计采收仅 1 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
           "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。",
-          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-17 可采，晚于计划采收日 2026-12-08"
+          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-18 可采，晚于计划采收日 2026-12-09"
         ]
       },
       "tool_calls": [
@@ -2090,15 +2100,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.202",
-          "trace_id": "4a52516995ce4746",
+          "ts": "2026-12-08T12:15:31.823",
+          "trace_id": "5c814c6e1b7f4ddb",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 11,
             "plot_id": null,
-            "harvest_date": "2026-12-08",
+            "harvest_date": "2026-12-09",
             "days_to_harvest": 1
           },
           "result_summary": null,
@@ -2110,8 +2120,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.203",
-          "trace_id": "4a52516995ce4746",
+          "ts": "2026-12-08T12:15:31.824",
+          "trace_id": "5c814c6e1b7f4ddb",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -2129,8 +2139,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.208",
-          "trace_id": "4a52516995ce4746",
+          "ts": "2026-12-08T12:15:31.826",
+          "trace_id": "5c814c6e1b7f4ddb",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -2148,8 +2158,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.209",
-          "trace_id": "4a52516995ce4746",
+          "ts": "2026-12-08T12:15:31.828",
+          "trace_id": "5c814c6e1b7f4ddb",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -2168,8 +2178,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.209",
-          "trace_id": "4a52516995ce4746",
+          "ts": "2026-12-08T12:15:31.828",
+          "trace_id": "5c814c6e1b7f4ddb",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -2187,8 +2197,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.209",
-          "trace_id": "4a52516995ce4746",
+          "ts": "2026-12-08T12:15:31.828",
+          "trace_id": "5c814c6e1b7f4ddb",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -2216,7 +2226,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 16
+      "wall_ms": 14,
+      "repeat": 1
     },
     {
       "id": "S04",
@@ -2228,7 +2239,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 7,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -2276,15 +2287,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.221",
-          "trace_id": "9e0fb47bc427465f",
+          "ts": "2026-12-08T12:15:31.838",
+          "trace_id": "680ecd0b13d946dc",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 12,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -2296,8 +2307,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.222",
-          "trace_id": "9e0fb47bc427465f",
+          "ts": "2026-12-08T12:15:31.839",
+          "trace_id": "680ecd0b13d946dc",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -2315,8 +2326,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.226",
-          "trace_id": "9e0fb47bc427465f",
+          "ts": "2026-12-08T12:15:31.841",
+          "trace_id": "680ecd0b13d946dc",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -2334,8 +2345,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.228",
-          "trace_id": "9e0fb47bc427465f",
+          "ts": "2026-12-08T12:15:31.842",
+          "trace_id": "680ecd0b13d946dc",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -2354,8 +2365,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.228",
-          "trace_id": "9e0fb47bc427465f",
+          "ts": "2026-12-08T12:15:31.842",
+          "trace_id": "680ecd0b13d946dc",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -2373,8 +2384,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.228",
-          "trace_id": "9e0fb47bc427465f",
+          "ts": "2026-12-08T12:15:31.842",
+          "trace_id": "680ecd0b13d946dc",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -2402,7 +2413,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 18
+      "wall_ms": 13,
+      "repeat": 1
     },
     {
       "id": "S05",
@@ -2413,7 +2425,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 2,
-      "latency_ms": 6,
+      "latency_ms": 5,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -2456,7 +2468,7 @@
         ],
         "safety": {
           "plot_id": 13,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -2492,21 +2504,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 13, \"harvest_date\": \"2027-01-06\"}",
+          "args_summary": "{\"plot_id\": 13, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.241",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.853",
+          "trace_id": "9be4421fec1349a6",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 13,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -2518,8 +2530,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.243",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.854",
+          "trace_id": "9be4421fec1349a6",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -2537,8 +2549,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.245",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.857",
+          "trace_id": "9be4421fec1349a6",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -2556,8 +2568,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.245",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.857",
+          "trace_id": "9be4421fec1349a6",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -2575,8 +2587,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.245",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.857",
+          "trace_id": "9be4421fec1349a6",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -2594,14 +2606,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.246",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.858",
+          "trace_id": "9be4421fec1349a6",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 13,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
@@ -2613,8 +2625,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.246",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.858",
+          "trace_id": "9be4421fec1349a6",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -2632,8 +2644,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.246",
-          "trace_id": "e4f46c815be64a7b",
+          "ts": "2026-12-08T12:15:31.858",
+          "trace_id": "9be4421fec1349a6",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -2663,7 +2675,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 17
+      "wall_ms": 16,
+      "repeat": 1
     },
     {
       "id": "S06",
@@ -2692,13 +2705,13 @@
         "pesticides": [],
         "safety": {
           "plot_id": 14,
-          "harvest_date": "2026-12-21",
+          "harvest_date": "2026-12-22",
           "safe": false,
           "remaining_days": 16,
-          "message": "2026-12-07 施用「高效氯氟氰菊酯」，安全间隔期 30 天，距采收日仅 14 天，还需等待 16 天",
+          "message": "2026-12-08 施用「高效氯氟氰菊酯」，安全间隔期 30 天，距采收日仅 14 天，还需等待 16 天",
           "last_application": {
             "pesticide_name": "高效氯氟氰菊酯",
-            "apply_time": "2026-12-07",
+            "apply_time": "2026-12-08",
             "safe_interval_days": 30
           }
         },
@@ -2734,21 +2747,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 14, \"harvest_date\": \"2026-12-21\"}",
+          "args_summary": "{\"plot_id\": 14, \"harvest_date\": \"2026-12-22\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.259",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.871",
+          "trace_id": "a5759e725b884d3e",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 14,
             "plot_id": null,
-            "harvest_date": "2026-12-21",
+            "harvest_date": "2026-12-22",
             "days_to_harvest": 14
           },
           "result_summary": null,
@@ -2760,8 +2773,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.260",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.873",
+          "trace_id": "a5759e725b884d3e",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -2779,8 +2792,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.261",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.874",
+          "trace_id": "a5759e725b884d3e",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -2798,8 +2811,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.262",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.875",
+          "trace_id": "a5759e725b884d3e",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -2817,8 +2830,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.262",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.875",
+          "trace_id": "a5759e725b884d3e",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -2836,14 +2849,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.264",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.876",
+          "trace_id": "a5759e725b884d3e",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 14,
-            "harvest_date": "2026-12-21"
+            "harvest_date": "2026-12-22"
           },
           "result_summary": {
             "ok": true,
@@ -2855,8 +2868,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.264",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.876",
+          "trace_id": "a5759e725b884d3e",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -2874,8 +2887,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.264",
-          "trace_id": "404f305f54d84a90",
+          "ts": "2026-12-08T12:15:31.876",
+          "trace_id": "a5759e725b884d3e",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -2905,7 +2918,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 12
+      "wall_ms": 16,
+      "repeat": 1
     },
     {
       "id": "L01",
@@ -2934,7 +2948,7 @@
         "pesticides": [],
         "safety": {
           "plot_id": 15,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -2979,7 +2993,7 @@
           },
           {
             "kind": "safety",
-            "ref": "plot:15:2027-01-06",
+            "ref": "plot:15:2027-01-07",
             "detail": "所有用药均已过安全间隔期，可采收"
           }
         ],
@@ -3008,21 +3022,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 15, \"harvest_date\": \"2027-01-06\"}",
+          "args_summary": "{\"plot_id\": 15, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.273",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.890",
+          "trace_id": "87845cbc952d460e",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 15,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -3034,8 +3048,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.274",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.891",
+          "trace_id": "87845cbc952d460e",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -3053,8 +3067,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.276",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.893",
+          "trace_id": "87845cbc952d460e",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -3072,8 +3086,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.277",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.893",
+          "trace_id": "87845cbc952d460e",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -3091,8 +3105,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.277",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.893",
+          "trace_id": "87845cbc952d460e",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -3110,14 +3124,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.278",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.894",
+          "trace_id": "87845cbc952d460e",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 15,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
@@ -3129,8 +3143,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.278",
-          "trace_id": "8e9b41ab5c2a4da0",
+          "ts": "2026-12-08T12:15:31.894",
+          "trace_id": "87845cbc952d460e",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -3160,7 +3174,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 16
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "L02",
@@ -3213,15 +3228,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.292",
-          "trace_id": "15e95047af424ab0",
+          "ts": "2026-12-08T12:15:31.904",
+          "trace_id": "de1ca9900b5c4127",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 16,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -3233,8 +3248,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.294",
-          "trace_id": "15e95047af424ab0",
+          "ts": "2026-12-08T12:15:31.905",
+          "trace_id": "de1ca9900b5c4127",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -3252,8 +3267,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.295",
-          "trace_id": "15e95047af424ab0",
+          "ts": "2026-12-08T12:15:31.907",
+          "trace_id": "de1ca9900b5c4127",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -3271,8 +3286,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.295",
-          "trace_id": "15e95047af424ab0",
+          "ts": "2026-12-08T12:15:31.907",
+          "trace_id": "de1ca9900b5c4127",
           "event": "final",
           "step": 0,
           "tool": null,
@@ -3296,7 +3311,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 11
+      "wall_ms": 14,
+      "repeat": 1
     },
     {
       "id": "L03",
@@ -3347,15 +3363,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.305",
-          "trace_id": "103d5c0e41144a6f",
+          "ts": "2026-12-08T12:15:31.919",
+          "trace_id": "d49700d7f4a64326",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 17,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -3367,8 +3383,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.306",
-          "trace_id": "103d5c0e41144a6f",
+          "ts": "2026-12-08T12:15:31.921",
+          "trace_id": "d49700d7f4a64326",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -3386,8 +3402,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.307",
-          "trace_id": "103d5c0e41144a6f",
+          "ts": "2026-12-08T12:15:31.922",
+          "trace_id": "d49700d7f4a64326",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -3405,8 +3421,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.307",
-          "trace_id": "103d5c0e41144a6f",
+          "ts": "2026-12-08T12:15:31.922",
+          "trace_id": "d49700d7f4a64326",
           "event": "final",
           "step": 0,
           "tool": null,
@@ -3430,7 +3446,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 13
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "L04",
@@ -3485,7 +3502,7 @@
         ],
         "safety": {
           "plot_id": 18,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -3523,21 +3540,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 18, \"harvest_date\": \"2027-01-06\"}",
+          "args_summary": "{\"plot_id\": 18, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.321",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.934",
+          "trace_id": "46757753e0184faf",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 18,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -3549,8 +3566,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.323",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.936",
+          "trace_id": "46757753e0184faf",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -3568,8 +3585,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.324",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.937",
+          "trace_id": "46757753e0184faf",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -3587,8 +3604,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.325",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.938",
+          "trace_id": "46757753e0184faf",
           "event": "tool",
           "step": 1,
           "tool": "get_pesticides",
@@ -3606,8 +3623,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.325",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.938",
+          "trace_id": "46757753e0184faf",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -3625,14 +3642,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.326",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.939",
+          "trace_id": "46757753e0184faf",
           "event": "tool",
           "step": 2,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 18,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
@@ -3644,8 +3661,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.326",
-          "trace_id": "912e0023127941dc",
+          "ts": "2026-12-08T12:15:31.939",
+          "trace_id": "46757753e0184faf",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -3675,7 +3692,8 @@
         "arg_checks": 1,
         "arg_matched": 1
       },
-      "wall_ms": 14
+      "wall_ms": 15,
+      "repeat": 1
     },
     {
       "id": "W01",
@@ -3686,7 +3704,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 2,
-      "latency_ms": 7,
+      "latency_ms": 5,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -3735,7 +3753,7 @@
         ],
         "safety": {
           "plot_id": 19,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -3785,21 +3803,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 19, \"harvest_date\": \"2027-01-06\"}",
+          "args_summary": "{\"plot_id\": 19, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.337",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.952",
+          "trace_id": "e6dd84a776c04813",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 19,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -3811,8 +3829,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.338",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.953",
+          "trace_id": "e6dd84a776c04813",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -3830,8 +3848,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.341",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.955",
+          "trace_id": "e6dd84a776c04813",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -3849,8 +3867,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.341",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.955",
+          "trace_id": "e6dd84a776c04813",
           "event": "tool",
           "step": 1,
           "tool": "get_weather_risk",
@@ -3867,8 +3885,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.341",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.955",
+          "trace_id": "e6dd84a776c04813",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -3886,8 +3904,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.342",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.955",
+          "trace_id": "e6dd84a776c04813",
           "event": "tool",
           "step": 2,
           "tool": "get_pesticides",
@@ -3905,8 +3923,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.342",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.955",
+          "trace_id": "e6dd84a776c04813",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -3924,14 +3942,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.343",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.957",
+          "trace_id": "e6dd84a776c04813",
           "event": "tool",
           "step": 3,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 19,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
@@ -3943,8 +3961,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.343",
-          "trace_id": "9855b97a125e4ff5",
+          "ts": "2026-12-08T12:15:31.958",
+          "trace_id": "e6dd84a776c04813",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -3976,7 +3994,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 16
+      "wall_ms": 13,
+      "repeat": 1
     },
     {
       "id": "W02",
@@ -3987,7 +4006,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 2,
-      "latency_ms": 6,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -4036,7 +4055,7 @@
         ],
         "safety": {
           "plot_id": 20,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -4081,21 +4100,21 @@
           "tool": "check_safety_interval",
           "ok": true,
           "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 20, \"harvest_date\": \"2027-01-06\"}",
+          "args_summary": "{\"plot_id\": 20, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.355",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.967",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 20,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -4107,8 +4126,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.356",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.968",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -4126,8 +4145,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.358",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.970",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -4145,8 +4164,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.358",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.970",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "tool",
           "step": 1,
           "tool": "get_weather_risk",
@@ -4163,8 +4182,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.358",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.970",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -4182,8 +4201,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.359",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.970",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "tool",
           "step": 2,
           "tool": "get_pesticides",
@@ -4201,8 +4220,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.359",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.970",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -4220,14 +4239,14 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.360",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.971",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "tool",
           "step": 3,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 20,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
@@ -4239,8 +4258,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.360",
-          "trace_id": "288344483a9c4a91",
+          "ts": "2026-12-08T12:15:31.971",
+          "trace_id": "3f0dc5b295ea4001",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -4272,7 +4291,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 14
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "W03",
@@ -4284,7 +4304,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 2,
-      "latency_ms": 4,
+      "latency_ms": 3,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -4357,15 +4377,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.371",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.982",
+          "trace_id": "f198b29f11894fb0",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 21,
             "plot_id": null,
-            "harvest_date": "2026-12-12",
+            "harvest_date": "2026-12-13",
             "days_to_harvest": 5
           },
           "result_summary": null,
@@ -4377,8 +4397,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.372",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.983",
+          "trace_id": "f198b29f11894fb0",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -4396,8 +4416,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.374",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.985",
+          "trace_id": "f198b29f11894fb0",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -4415,8 +4435,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.374",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.985",
+          "trace_id": "f198b29f11894fb0",
           "event": "tool",
           "step": 1,
           "tool": "get_weather_risk",
@@ -4433,8 +4453,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.374",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.985",
+          "trace_id": "f198b29f11894fb0",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -4452,8 +4472,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.374",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.985",
+          "trace_id": "f198b29f11894fb0",
           "event": "tool",
           "step": 2,
           "tool": "get_pesticides",
@@ -4471,8 +4491,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.374",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.985",
+          "trace_id": "f198b29f11894fb0",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -4490,8 +4510,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.374",
-          "trace_id": "5cc9a91157934928",
+          "ts": "2026-12-08T12:15:31.985",
+          "trace_id": "f198b29f11894fb0",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -4521,7 +4541,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 15
+      "wall_ms": 11,
+      "repeat": 1
     },
     {
       "id": "W04",
@@ -4575,7 +4596,7 @@
         ],
         "safety": {
           "plot_id": 22,
-          "harvest_date": "2027-01-06",
+          "harvest_date": "2027-01-07",
           "safe": true,
           "remaining_days": 0,
           "message": "所有用药均已过安全间隔期，可采收",
@@ -4603,7 +4624,7 @@
         {
           "tool": "get_recognition",
           "ok": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "args_summary": "{\"recognition_id\": 22, \"days_to_harvest\": 30}",
           "requires_confirmation": false
         },
@@ -4624,22 +4645,22 @@
         {
           "tool": "check_safety_interval",
           "ok": true,
-          "latency_ms": 1,
-          "args_summary": "{\"plot_id\": 22, \"harvest_date\": \"2027-01-06\"}",
+          "latency_ms": 2,
+          "args_summary": "{\"plot_id\": 22, \"harvest_date\": \"2027-01-07\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.389",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.995",
+          "trace_id": "a6d05f538f454be8",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 22,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -4651,8 +4672,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.391",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.997",
+          "trace_id": "a6d05f538f454be8",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -4664,14 +4685,14 @@
             "ok": true,
             "error": null
           },
-          "latency_ms": 1,
+          "latency_ms": 2,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.392",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.999",
+          "trace_id": "a6d05f538f454be8",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -4689,8 +4710,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.393",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.999",
+          "trace_id": "a6d05f538f454be8",
           "event": "tool",
           "step": 1,
           "tool": "get_weather_risk",
@@ -4707,8 +4728,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.393",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.999",
+          "trace_id": "a6d05f538f454be8",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -4726,8 +4747,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.393",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.999",
+          "trace_id": "a6d05f538f454be8",
           "event": "tool",
           "step": 2,
           "tool": "get_pesticides",
@@ -4745,8 +4766,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.393",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:31.999",
+          "trace_id": "a6d05f538f454be8",
           "event": "planner",
           "step": 3,
           "tool": null,
@@ -4764,27 +4785,27 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.395",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:32.001",
+          "trace_id": "a6d05f538f454be8",
           "event": "tool",
           "step": 3,
           "tool": "check_safety_interval",
           "args": {
             "plot_id": 22,
-            "harvest_date": "2027-01-06"
+            "harvest_date": "2027-01-07"
           },
           "result_summary": {
             "ok": true,
             "error": null
           },
-          "latency_ms": 1,
+          "latency_ms": 2,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.395",
-          "trace_id": "7c599351ab0f4aeb",
+          "ts": "2026-12-08T12:15:32.001",
+          "trace_id": "a6d05f538f454be8",
           "event": "final",
           "step": 2,
           "tool": null,
@@ -4816,7 +4837,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 17
+      "wall_ms": 15,
+      "repeat": 1
     },
     {
       "id": "P01",
@@ -4828,7 +4850,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 10,
+      "latency_ms": 14,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -4875,8 +4897,8 @@
           }
         ],
         "proposal": {
-          "proposal_id": "ap_3b3c03e6fc5e4ca1",
-          "expires_at": "2026-12-07T18:06:49",
+          "proposal_id": "ap_0e7839541e134fc6",
+          "expires_at": "2026-12-08T13:15:32",
           "tool": "propose_pesticide_record",
           "args": {
             "plot_id": 23,
@@ -4891,16 +4913,16 @@
             "dilution": "",
             "application_method": "叶面喷雾",
             "operator": "果农",
-            "apply_time": "2026-12-07",
+            "apply_time": "2026-12-08",
             "safe_interval_days": 10,
-            "earliest_harvest_date": "2026-12-17",
+            "earliest_harvest_date": "2026-12-18",
             "days_to_harvest": 30,
-            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+            "warning": "安全间隔期 10 天，2026-12-18 之后方可采收"
           },
           "preview": {
             "safe_interval_days": 10,
-            "earliest_harvest_date": "2026-12-17",
-            "warning": "安全间隔期 10 天，2026-12-17 之后方可采收"
+            "earliest_harvest_date": "2026-12-18",
+            "warning": "安全间隔期 10 天，2026-12-18 之后方可采收"
           },
           "allowed": true,
           "blocked_reason": null,
@@ -4926,15 +4948,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.409",
-          "trace_id": "d7a7e77669dd4e9e",
+          "ts": "2026-12-08T12:15:32.013",
+          "trace_id": "5a5420c178804411",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 23,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -4946,8 +4968,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.410",
-          "trace_id": "d7a7e77669dd4e9e",
+          "ts": "2026-12-08T12:15:32.014",
+          "trace_id": "5a5420c178804411",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -4965,8 +4987,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.411",
-          "trace_id": "d7a7e77669dd4e9e",
+          "ts": "2026-12-08T12:15:32.015",
+          "trace_id": "5a5420c178804411",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -4984,8 +5006,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.413",
-          "trace_id": "d7a7e77669dd4e9e",
+          "ts": "2026-12-08T12:15:32.016",
+          "trace_id": "5a5420c178804411",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -5004,8 +5026,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.413",
-          "trace_id": "d7a7e77669dd4e9e",
+          "ts": "2026-12-08T12:15:32.017",
+          "trace_id": "5a5420c178804411",
           "event": "proposal",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -5032,7 +5054,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 19
+      "wall_ms": 23,
+      "repeat": 1
     },
     {
       "id": "P02",
@@ -5044,7 +5067,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 5,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -5088,7 +5111,7 @@
         "warnings": [
           "距离预计采收仅 1 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
           "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。",
-          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-17 可采，晚于计划采收日 2026-12-08"
+          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-18 可采，晚于计划采收日 2026-12-09"
         ]
       },
       "tool_calls": [
@@ -5109,15 +5132,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.430",
-          "trace_id": "ada912f8091143b1",
+          "ts": "2026-12-08T12:15:32.037",
+          "trace_id": "6e57227dcf2946b6",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 24,
             "plot_id": null,
-            "harvest_date": "2026-12-08",
+            "harvest_date": "2026-12-09",
             "days_to_harvest": 1
           },
           "result_summary": null,
@@ -5129,8 +5152,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.432",
-          "trace_id": "ada912f8091143b1",
+          "ts": "2026-12-08T12:15:32.038",
+          "trace_id": "6e57227dcf2946b6",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -5148,8 +5171,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.434",
-          "trace_id": "ada912f8091143b1",
+          "ts": "2026-12-08T12:15:32.040",
+          "trace_id": "6e57227dcf2946b6",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -5167,8 +5190,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.436",
-          "trace_id": "ada912f8091143b1",
+          "ts": "2026-12-08T12:15:32.041",
+          "trace_id": "6e57227dcf2946b6",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -5187,8 +5210,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.436",
-          "trace_id": "ada912f8091143b1",
+          "ts": "2026-12-08T12:15:32.041",
+          "trace_id": "6e57227dcf2946b6",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -5206,8 +5229,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.436",
-          "trace_id": "ada912f8091143b1",
+          "ts": "2026-12-08T12:15:32.041",
+          "trace_id": "6e57227dcf2946b6",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -5235,7 +5258,8 @@
         "arg_checks": 1,
         "arg_matched": 1
       },
-      "wall_ms": 20
+      "wall_ms": 15,
+      "repeat": 1
     },
     {
       "id": "P03",
@@ -5295,15 +5319,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.452",
-          "trace_id": "2cfaf1bcda654e28",
+          "ts": "2026-12-08T12:15:32.053",
+          "trace_id": "29cab03d232d4b0d",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 25,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -5315,8 +5339,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.454",
-          "trace_id": "2cfaf1bcda654e28",
+          "ts": "2026-12-08T12:15:32.055",
+          "trace_id": "29cab03d232d4b0d",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -5334,8 +5358,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.456",
-          "trace_id": "2cfaf1bcda654e28",
+          "ts": "2026-12-08T12:15:32.058",
+          "trace_id": "29cab03d232d4b0d",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -5353,8 +5377,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.457",
-          "trace_id": "2cfaf1bcda654e28",
+          "ts": "2026-12-08T12:15:32.059",
+          "trace_id": "29cab03d232d4b0d",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -5373,8 +5397,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.457",
-          "trace_id": "2cfaf1bcda654e28",
+          "ts": "2026-12-08T12:15:32.059",
+          "trace_id": "29cab03d232d4b0d",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -5392,8 +5416,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.457",
-          "trace_id": "2cfaf1bcda654e28",
+          "ts": "2026-12-08T12:15:32.059",
+          "trace_id": "29cab03d232d4b0d",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -5421,7 +5445,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 17
+      "wall_ms": 18,
+      "repeat": 1
     },
     {
       "id": "R01",
@@ -5472,15 +5497,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.471",
-          "trace_id": "b7f19e7f94cf4c2b",
+          "ts": "2026-12-08T12:15:32.073",
+          "trace_id": "869f8b0714e945af",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 26,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -5492,8 +5517,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.472",
-          "trace_id": "b7f19e7f94cf4c2b",
+          "ts": "2026-12-08T12:15:32.074",
+          "trace_id": "869f8b0714e945af",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -5511,8 +5536,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.474",
-          "trace_id": "b7f19e7f94cf4c2b",
+          "ts": "2026-12-08T12:15:32.076",
+          "trace_id": "869f8b0714e945af",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -5530,8 +5555,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.474",
-          "trace_id": "b7f19e7f94cf4c2b",
+          "ts": "2026-12-08T12:15:32.076",
+          "trace_id": "869f8b0714e945af",
           "event": "planner_invalid",
           "step": 1,
           "tool": null,
@@ -5543,8 +5568,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.474",
-          "trace_id": "b7f19e7f94cf4c2b",
+          "ts": "2026-12-08T12:15:32.076",
+          "trace_id": "869f8b0714e945af",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -5562,8 +5587,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.474",
-          "trace_id": "b7f19e7f94cf4c2b",
+          "ts": "2026-12-08T12:15:32.076",
+          "trace_id": "869f8b0714e945af",
           "event": "final",
           "step": 0,
           "tool": null,
@@ -5587,7 +5612,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 13
+      "wall_ms": 14,
+      "repeat": 1
     },
     {
       "id": "R02",
@@ -5645,15 +5671,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.485",
-          "trace_id": "77cc8d8c08ab44f3",
+          "ts": "2026-12-08T12:15:32.089",
+          "trace_id": "ff2eec360d26497b",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 27,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -5665,8 +5691,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.486",
-          "trace_id": "77cc8d8c08ab44f3",
+          "ts": "2026-12-08T12:15:32.090",
+          "trace_id": "ff2eec360d26497b",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -5684,8 +5710,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.487",
-          "trace_id": "77cc8d8c08ab44f3",
+          "ts": "2026-12-08T12:15:32.092",
+          "trace_id": "ff2eec360d26497b",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -5703,8 +5729,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.487",
-          "trace_id": "77cc8d8c08ab44f3",
+          "ts": "2026-12-08T12:15:32.092",
+          "trace_id": "ff2eec360d26497b",
           "event": "tool",
           "step": 1,
           "tool": "nope",
@@ -5726,8 +5752,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.488",
-          "trace_id": "77cc8d8c08ab44f3",
+          "ts": "2026-12-08T12:15:32.092",
+          "trace_id": "ff2eec360d26497b",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -5745,8 +5771,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.488",
-          "trace_id": "77cc8d8c08ab44f3",
+          "ts": "2026-12-08T12:15:32.092",
+          "trace_id": "ff2eec360d26497b",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -5772,7 +5798,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 11
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "R03",
@@ -5784,7 +5811,7 @@
       "fallback_used": true,
       "fallback_reason": "tool_error_budget",
       "steps": 0,
-      "latency_ms": 4,
+      "latency_ms": 5,
       "tokens": 0,
       "planner": {
         "mode": "fallback",
@@ -5820,7 +5847,7 @@
           },
           {
             "kind": "safety",
-            "ref": "plot:28:2027-01-06",
+            "ref": "plot:28:2027-01-07",
             "detail": "所有用药均已过安全间隔期，可采收"
           }
         ],
@@ -5831,7 +5858,7 @@
         {
           "tool": "get_recognition",
           "ok": true,
-          "latency_ms": 1,
+          "latency_ms": 2,
           "args_summary": "{\"recognition_id\": 28, \"days_to_harvest\": 30}",
           "requires_confirmation": false
         },
@@ -5852,15 +5879,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.497",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.103",
+          "trace_id": "76b0ce879b9042d0",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 28,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -5872,8 +5899,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.498",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.105",
+          "trace_id": "76b0ce879b9042d0",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -5885,14 +5912,14 @@
             "ok": true,
             "error": null
           },
-          "latency_ms": 1,
+          "latency_ms": 2,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.500",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.107",
+          "trace_id": "76b0ce879b9042d0",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -5910,8 +5937,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.500",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.107",
+          "trace_id": "76b0ce879b9042d0",
           "event": "tool",
           "step": 1,
           "tool": "nope",
@@ -5933,8 +5960,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.500",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.107",
+          "trace_id": "76b0ce879b9042d0",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -5952,8 +5979,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.500",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.107",
+          "trace_id": "76b0ce879b9042d0",
           "event": "tool",
           "step": 2,
           "tool": "nope",
@@ -5975,8 +6002,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.501",
-          "trace_id": "feb27a5530cf4ae5",
+          "ts": "2026-12-08T12:15:32.108",
+          "trace_id": "76b0ce879b9042d0",
           "event": "fallback",
           "step": null,
           "tool": null,
@@ -6002,7 +6029,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 15
+      "wall_ms": 15,
+      "repeat": 1
     },
     {
       "id": "R04",
@@ -6014,7 +6042,7 @@
       "fallback_used": true,
       "fallback_reason": "max_steps",
       "steps": 0,
-      "latency_ms": 5,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "fallback",
@@ -6050,7 +6078,7 @@
           },
           {
             "kind": "safety",
-            "ref": "plot:29:2027-01-06",
+            "ref": "plot:29:2027-01-07",
             "detail": "所有用药均已过安全间隔期，可采收"
           }
         ],
@@ -6068,22 +6096,22 @@
         {
           "tool": "search_knowledge",
           "ok": true,
-          "latency_ms": 1,
+          "latency_ms": 0,
           "args_summary": "{\"query\": \"炭疽\"}",
           "requires_confirmation": false
         }
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.513",
-          "trace_id": "6bb73ed2bb054db4",
+          "ts": "2026-12-08T12:15:32.119",
+          "trace_id": "693dca4bce0c4988",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 29,
             "plot_id": null,
-            "harvest_date": "2027-01-06",
+            "harvest_date": "2027-01-07",
             "days_to_harvest": 30
           },
           "result_summary": null,
@@ -6095,8 +6123,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.514",
-          "trace_id": "6bb73ed2bb054db4",
+          "ts": "2026-12-08T12:15:32.120",
+          "trace_id": "693dca4bce0c4988",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -6114,8 +6142,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.516",
-          "trace_id": "6bb73ed2bb054db4",
+          "ts": "2026-12-08T12:15:32.122",
+          "trace_id": "693dca4bce0c4988",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -6133,8 +6161,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.516",
-          "trace_id": "6bb73ed2bb054db4",
+          "ts": "2026-12-08T12:15:32.122",
+          "trace_id": "693dca4bce0c4988",
           "event": "tool",
           "step": 1,
           "tool": "search_knowledge",
@@ -6145,14 +6173,14 @@
             "ok": true,
             "error": null
           },
-          "latency_ms": 1,
+          "latency_ms": 0,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.517",
-          "trace_id": "6bb73ed2bb054db4",
+          "ts": "2026-12-08T12:15:32.123",
+          "trace_id": "693dca4bce0c4988",
           "event": "fallback",
           "step": null,
           "tool": null,
@@ -6178,7 +6206,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 17
+      "wall_ms": 12,
+      "repeat": 1
     },
     {
       "id": "R05",
@@ -6190,7 +6219,7 @@
       "fallback_used": false,
       "fallback_reason": null,
       "steps": 1,
-      "latency_ms": 5,
+      "latency_ms": 4,
       "tokens": 0,
       "planner": {
         "mode": "scripted",
@@ -6234,14 +6263,14 @@
         "warnings": [
           "距离预计采收仅 1 天，已过滤安全间隔期更长的药剂；临近采收期建议优先采用农业/物理防治。",
           "当前距采收期过近，无可用化学药剂，请改用人工捕杀、清园等非化学措施。",
-          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-17 可采，晚于计划采收日 2026-12-08"
+          "用药提案被拦截：安全间隔期 10 天，最早 2026-12-18 可采，晚于计划采收日 2026-12-09"
         ]
       },
       "tool_calls": [
         {
           "tool": "get_recognition",
           "ok": true,
-          "latency_ms": 2,
+          "latency_ms": 1,
           "args_summary": "{\"recognition_id\": 30, \"days_to_harvest\": 1}",
           "requires_confirmation": false
         },
@@ -6255,15 +6284,15 @@
       ],
       "trace": [
         {
-          "ts": "2026-12-07T17:06:49.531",
-          "trace_id": "4a7dc5561dec423b",
+          "ts": "2026-12-08T12:15:32.134",
+          "trace_id": "8f2036bcd30d4e1b",
           "event": "run_start",
           "step": null,
           "tool": null,
           "args": {
             "recognition_id": 30,
             "plot_id": null,
-            "harvest_date": "2026-12-08",
+            "harvest_date": "2026-12-09",
             "days_to_harvest": 1
           },
           "result_summary": null,
@@ -6275,8 +6304,8 @@
           }
         },
         {
-          "ts": "2026-12-07T17:06:49.533",
-          "trace_id": "4a7dc5561dec423b",
+          "ts": "2026-12-08T12:15:32.135",
+          "trace_id": "8f2036bcd30d4e1b",
           "event": "tool",
           "step": 0,
           "tool": "get_recognition",
@@ -6288,14 +6317,14 @@
             "ok": true,
             "error": null
           },
-          "latency_ms": 2,
+          "latency_ms": 1,
           "tokens": {},
           "error": null,
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.534",
-          "trace_id": "4a7dc5561dec423b",
+          "ts": "2026-12-08T12:15:32.136",
+          "trace_id": "8f2036bcd30d4e1b",
           "event": "planner",
           "step": 1,
           "tool": null,
@@ -6313,8 +6342,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.536",
-          "trace_id": "4a7dc5561dec423b",
+          "ts": "2026-12-08T12:15:32.138",
+          "trace_id": "8f2036bcd30d4e1b",
           "event": "tool",
           "step": 1,
           "tool": "propose_pesticide_record",
@@ -6333,8 +6362,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.536",
-          "trace_id": "4a7dc5561dec423b",
+          "ts": "2026-12-08T12:15:32.138",
+          "trace_id": "8f2036bcd30d4e1b",
           "event": "planner",
           "step": 2,
           "tool": null,
@@ -6352,8 +6381,8 @@
           "extra": {}
         },
         {
-          "ts": "2026-12-07T17:06:49.536",
-          "trace_id": "4a7dc5561dec423b",
+          "ts": "2026-12-08T12:15:32.138",
+          "trace_id": "8f2036bcd30d4e1b",
           "event": "final",
           "step": 1,
           "tool": null,
@@ -6381,7 +6410,8 @@
         "arg_checks": 0,
         "arg_matched": 0
       },
-      "wall_ms": 21
+      "wall_ms": 16,
+      "repeat": 1
     }
   ]
 }

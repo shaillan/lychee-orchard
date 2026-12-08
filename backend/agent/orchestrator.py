@@ -14,7 +14,7 @@ from ..rules import LOW_CONFIDENCE, build_suggestion
 from ..services import agent_runs as agent_run_service
 from ..services import proposals as proposal_service
 from ..services import safety as safety_service
-from .planner import PlannerError, PlannerProtocolError, PlannerReply, parse_action
+from .planner import PlannerError, PlannerProtocolError, parse_action
 from .prompts import (
     PROMPT_VERSION,
     build_system_prompt,
@@ -43,6 +43,16 @@ class RecognitionNotFoundError(LookupError):
 
 class SeedFailedError(RuntimeError):
     pass
+
+
+def _trim_messages(messages: list[dict], limit: int) -> list[dict]:
+    """JSON-action 模式下保留 system + 首个 user + 最近几轮，避免上下文无限增长。"""
+    size = sum(len(str(m.get("content") or "")) for m in messages)
+    if size <= limit or len(messages) <= 6:
+        return messages
+    return messages[:2] + [
+        {"role": "user", "content": "（较早的工具结果已省略，请基于最近结果继续。）"}
+    ] + messages[-4:]
 
 
 def _args_summary(args: dict) -> str:
@@ -147,6 +157,8 @@ class DiagnosisOrchestrator:
         limit = max_steps or self.max_steps
 
         while steps < limit:
+            if config.AGENT_PLANNER_PROTOCOL != "native":
+                messages = _trim_messages(messages, config.AGENT_MAX_CONTEXT_CHARS)
             try:
                 reply = self.planner.complete(messages, timeout=config.AGENT_TIMEOUT)
             except PlannerError:
@@ -160,6 +172,8 @@ class DiagnosisOrchestrator:
             trace.event("planner", step=steps + 1, latency_ms=reply.latency_ms,
                         tokens=reply.usage, result={"model": reply.model})
             try:
+                if reply.finish_reason == "length":
+                    raise PlannerProtocolError("模型输出被截断")
                 action = parse_action(reply.content)
             except PlannerProtocolError as exc:
                 if repairs < config.AGENT_REPAIR_ATTEMPTS:

@@ -45,6 +45,25 @@ class OpenApiContractTest(unittest.TestCase):
         missing = REQUIRED_PATHS - paths
         self.assertFalse(missing, f"OpenAPI 缺少路径：{sorted(missing)}")
 
+    def test_json_routes_have_response_schema(self):
+        skip = {
+            "/metrics", "/api/batches/{batch_no}/qrcode",
+            "/api/dashboard/compliance.csv", "/", "/dashboard", "/trace",
+            "/admin", "/api/patrol/jobs/{job_id}/events",
+        }
+        missing = []
+        for path, operations in app.openapi()["paths"].items():
+            if path in skip:
+                continue
+            for method, operation in operations.items():
+                if method not in ("get", "post", "put", "delete"):
+                    continue
+                schema = (operation.get("responses", {}).get("200", {})
+                          .get("content", {}).get("application/json", {}).get("schema"))
+                if not schema:
+                    missing.append(f"{method.upper()} {path}")
+        self.assertFalse(missing, f"缺少 response schema：{missing}")
+
 
 if __name__ == "__main__":
     unittest.main()

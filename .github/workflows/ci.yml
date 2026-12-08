@@ -12,6 +12,7 @@ jobs:
       VISION_PROVIDER: mock
       WEATHER_ENABLED: "0"
       AGENT_TRACE: "0"
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
 
@@ -20,17 +21,60 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
+
+      - name: Python lint
+        run: python -m ruff check backend tests tools
+
+      - name: Python type check (new core modules)
+        run: python -m mypy
 
       - name: Python tests
-        run: python -m unittest discover -s tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Alembic upgrade / downgrade
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/alembic-ci.db
+        run: |
+          python -m alembic upgrade head
+          python -m alembic downgrade base
 
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: JavaScript syntax
-        run: node --check frontend/js/mobile.js
+        run: |
+          node --check frontend/js/mobile.js
+          node --check miniprogram/utils/api.js
+          node --check miniprogram/pages/login/login.js
+          node --check miniprogram/app.js
 
       - name: Agent mock evaluation
         run: python tools/eval_agent.py --planner mock --fail-on-safety-violation
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Postgres smoke
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: python tools/pg_smoke.py

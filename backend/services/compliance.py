@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+from .. import access
 from ..db import get_conn, rows_to_dicts
 from .safety import parse_date
 
@@ -38,6 +39,10 @@ def compliance_rows(plot_id: int | None = None, limit: int = 200) -> list[dict]:
         if plot_id:
             sql += "AND r.plot_id=? "
             args = (plot_id,)
+        owner_condition, owner_args = access.plot_scope("p")
+        if owner_condition != "1=1":
+            sql += f"AND {owner_condition} "
+            args = (*args, *owner_args)
         sql += "ORDER BY r.apply_time DESC, r.id DESC LIMIT ?"
         rows = rows_to_dicts(conn.execute(sql, (*args, limit)).fetchall())
     today = date.today()

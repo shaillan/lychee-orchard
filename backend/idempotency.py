@@ -34,9 +34,12 @@ def get(key: str, method: str, path: str, fingerprint: str) -> dict | None:
 def save(key: str, method: str, path: str, fingerprint: str, response: dict) -> None:
     with get_conn() as conn:
         conn.execute(
-            "INSERT OR REPLACE INTO idempotency_keys("
+            "INSERT INTO idempotency_keys("
             "key, method, path, request_hash, status_code, response_json, created_at"
-            ") VALUES (?,?,?,?,?,?,?)",
+            ") VALUES (?,?,?,?,?,?,?) "
+            "ON CONFLICT(key, method, path) DO UPDATE SET "
+            "request_hash=excluded.request_hash, status_code=excluded.status_code, "
+            "response_json=excluded.response_json, created_at=excluded.created_at",
             (
                 key, method, path, fingerprint, 200,
                 json.dumps(response, ensure_ascii=False),

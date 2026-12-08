@@ -229,7 +229,8 @@ def seed_extras_if_missing() -> bool:
             )
 
         conn.execute(
-            "INSERT OR REPLACE INTO settings(key, value, updated_at) VALUES(?,?,?)",
+            "INSERT INTO settings(key, value, updated_at) VALUES(?,?,?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
             (EXTRAS_KEY, json.dumps({"seeded_at": now}, ensure_ascii=False), now),
         )
         return True

@@ -35,7 +35,7 @@ from backend.agent.planner import (  # noqa: E402
     ScriptedPlanner,
     parse_action,
 )
-from backend.agent.registry import ToolContext, ToolExecutionError  # noqa: E402
+from backend.agent.registry import ToolContext  # noqa: E402
 from backend.agent.schemas import ToolCall  # noqa: E402
 from backend.agent.tools import build_default_registry  # noqa: E402
 from backend import auth, config, observability  # noqa: E402
@@ -547,7 +547,7 @@ class TenantAuthTest(AgentBase):
         config.AUTH_ENABLED, config.JWT_SECRET, config.JWT_ISSUER = self._old
 
     def _headers(self, tenant: str) -> dict:
-        token = auth.create_token(tenant, subject=f"user-{tenant}", role="farmer")
+        token = auth.create_token(tenant, subject=f"user-{tenant}", role="farmer", user_id=1)
         return {"Authorization": f"Bearer {token}"}
 
     def test_requires_token_and_public_paths(self):
@@ -590,6 +590,101 @@ class TenantAuthTest(AgentBase):
         self.assertTrue(any(
             t["tenant_id"] == "tenant-c" for t in listing.json()["tenants"]
         ))
+
+    def test_users_in_same_tenant_only_see_own_plots(self):
+        user_service.create_user("tenant-e", "u1", "secret123", role="farmer")
+        user_service.create_user("tenant-e", "u2", "secret123", role="farmer")
+
+        def login(name):
+            res = self.client.post("/api/auth/login", json={
+                "tenant_id": "tenant-e", "username": name, "password": "secret123"})
+            self.assertEqual(res.status_code, 200, res.text)
+            return {"Authorization": "Bearer " + res.json()["access_token"]}
+
+        u1, u2 = login("u1"), login("u2")
+        created = self.client.post("/api/plots", headers=u1, json={
+            "code": "UE-01", "name": "u1 地块", "variety": "妃子笑",
+            "area_mu": 5, "tree_count": 50, "planting_year": 2018,
+            "location": "测试",
+        })
+        self.assertEqual(created.status_code, 200, created.text)
+        self.assertTrue(any(p["code"] == "UE-01"
+                            for p in self.client.get("/api/plots", headers=u1).json()))
+        self.assertFalse(any(p["code"] == "UE-01"
+                             for p in self.client.get("/api/plots", headers=u2).json()))
+
+        admin = auth.create_token("tenant-e", subject="admin", role="admin", user_id=999)
+        admin_headers = {"Authorization": "Bearer " + admin}
+        admin_plots = self.client.get("/api/plots", headers=admin_headers).json()
+        self.assertTrue(any(p["code"] == "UE-01" for p in admin_plots))
+
+        u1_dash = self.client.get("/api/dashboard/summary", headers=u1).json()
+        u2_dash = self.client.get("/api/dashboard/summary", headers=u2).json()
+        admin_dash = self.client.get("/api/dashboard/summary", headers=admin_headers).json()
+        self.assertEqual(u1_dash["plots"], 1)
+        self.assertEqual(u2_dash["plots"], 0)
+        self.assertEqual(admin_dash["plots"], 1)
+        u1_todo = self.client.get("/api/todos", headers=u1).json()
+        u2_todo = self.client.get("/api/todos", headers=u2).json()
+        self.assertTrue(u1_todo)
+        self.assertFalse(any("UE-01" in str(t) for t in u2_todo))
+
+    def test_plot_assignment_and_transfer(self):
+        user_service.create_user("tenant-f", "owner", "secret123", role="farmer")
+        tech = user_service.create_user("tenant-f", "tech", "secret123", role="technician")
+        other = user_service.create_user("tenant-f", "other", "secret123", role="farmer")
+        admin = auth.create_token("tenant-f", subject="admin", role="admin", user_id=999)
+        admin_headers = {"Authorization": "Bearer " + admin}
+
+        def login(name):
+            res = self.client.post("/api/auth/login", json={
+                "tenant_id": "tenant-f", "username": name, "password": "secret123"})
+            self.assertEqual(res.status_code, 200, res.text)
+            return {"Authorization": "Bearer " + res.json()["access_token"]}
+
+        owner_headers, tech_headers, other_headers = (
+            login("owner"), login("tech"), login("other"))
+        created = self.client.post("/api/plots", headers=owner_headers, json={
+            "code": "TF-01", "name": "owner 地块", "variety": "妃子笑",
+            "area_mu": 5, "tree_count": 50, "planting_year": 2018, "location": "测试",
+        })
+        self.assertEqual(created.status_code, 200, created.text)
+        plot_id = created.json()["id"]
+
+        assigned = self.client.post(
+            f"/api/admin/plots/{plot_id}/assign", headers=admin_headers,
+            json={"user_id": tech["id"]})
+        self.assertEqual(assigned.status_code, 200, assigned.text)
+        tech_plots = self.client.get("/api/plots", headers=tech_headers).json()
+        self.assertTrue(any(p["code"] == "TF-01" for p in tech_plots))
+        self.assertFalse(any(p["code"] == "TF-01"
+                             for p in self.client.get("/api/plots", headers=other_headers).json()))
+
+        transferred = self.client.post(
+            f"/api/admin/plots/{plot_id}/transfer", headers=admin_headers,
+            json={"user_id": other["id"]})
+        self.assertEqual(transferred.status_code, 200, transferred.text)
+        self.assertFalse(any(p["code"] == "TF-01"
+                             for p in self.client.get("/api/plots", headers=owner_headers).json()))
+        self.assertTrue(any(p["code"] == "TF-01"
+                            for p in self.client.get("/api/plots", headers=other_headers).json()))
+
+    def test_login_lockout(self):
+        user_service.create_user("tenant-g", "lockuser", "secret123", role="farmer")
+        for _ in range(5):
+            res = self.client.post("/api/auth/login", json={
+                "tenant_id": "tenant-g", "username": "lockuser", "password": "wrong-pass",
+            })
+            self.assertEqual(res.status_code, 401)
+        locked = self.client.post("/api/auth/login", json={
+            "tenant_id": "tenant-g", "username": "lockuser", "password": "wrong-pass",
+        })
+        self.assertEqual(locked.status_code, 429)
+        self.assertTrue(locked.headers.get("Retry-After"))
+        still = self.client.post("/api/auth/login", json={
+            "tenant_id": "tenant-g", "username": "lockuser", "password": "secret123",
+        })
+        self.assertEqual(still.status_code, 429)
 
     def test_login_refresh_and_logout(self):
         user_service.create_user("tenant-d", "farmer", "secret123", role="farmer")
@@ -745,7 +840,10 @@ class ObservabilityTest(AgentBase):
         self.assertEqual(body["code"], "not_found")
         self.assertIn("巡园", body["detail"])
         self.assertTrue(body["request_id"])
-        self.assertEqual(self.client.get("/healthz").json()["status"], "ok")
+        health = self.client.get("/healthz")
+        self.assertEqual(health.json()["status"], "ok")
+        self.assertEqual(health.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(health.headers.get("X-Frame-Options"), "SAMEORIGIN")
         self.assertEqual(self.client.get("/readyz").json()["status"], "ready")
 
         old_enabled, old_key = config.AUTH_ENABLED, config.ADMIN_API_KEY

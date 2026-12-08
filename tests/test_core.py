@@ -42,7 +42,7 @@ from backend.rules import (  # noqa: E402
     validate_knowledge,
 )
 from backend.traceability import make_batch_no  # noqa: E402
-from backend import crack, maturity, patrol, weather  # noqa: E402
+from backend import crack, maturity, weather  # noqa: E402
 from backend.weather import evaluate_risk  # noqa: E402
 
 

@@ -122,7 +122,16 @@ curl -s -H "X-API-Key: $ADMIN_API_KEY" http://127.0.0.1:8000/api/admin/usage
 OTEL_ENABLED=1 OTEL_EXPORTER=console E:/python.exe run.py
 ```
 
-## 8. 置信度校准
+## 8. 安全响应头与审计
+
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: SAMEORIGIN`
+- `Referrer-Policy: no-referrer`
+- `Permissions-Policy` 默认关闭定位/麦克风，允许同源摄像头
+- HTTPS 下追加 HSTS
+- 登录、提案确认/拒绝、租户开通、地块分配/转移写 `audit_log`，管理员通过 `GET /api/admin/audit` 查看。
+
+## 9. 置信度校准
 
 可观测性不只看“准不准”，还要看“模型有多确信”：
 

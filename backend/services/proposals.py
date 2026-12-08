@@ -16,6 +16,7 @@ from datetime import date, datetime, timedelta
 from .. import config
 from ..db import get_conn
 from ..repositories import agent as repo
+from . import audit
 from . import pesticides as pesticide_service
 from .safety import SafetyDateError, UnknownPesticideError, build_pesticide_payload, check_safety
 
@@ -218,6 +219,8 @@ def confirm_proposal(proposal_id: str, *, actor: str = "果农", note: str = "")
                 decided_by=actor, note=note, pesticide_record_id=written["id"],
                 result=result,
             )
+            audit.write("proposal_confirm", actor=actor, target=proposal_id,
+                        detail=f"pesticide_record_id={written['id']}", conn=conn)
             return result
 
     assert blocked is not None
@@ -244,5 +247,6 @@ def reject_proposal(proposal_id: str, *, actor: str = "果农", note: str = "") 
             conn, proposal_id, status="rejected", decided_at=decided_at,
             decided_by=actor, note=note,
         )
+        audit.write("proposal_reject", actor=actor, target=proposal_id, detail=note, conn=conn)
         return {"proposal_id": proposal_id, "status": "rejected",
                 "rejected_at": decided_at, "rejected_by": actor}

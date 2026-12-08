@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+from .. import access
 from ..db import rows_to_dicts
 
 
@@ -37,17 +38,20 @@ def insert_proposal(
 
 
 def get_proposal(conn, proposal_id: str) -> dict | None:
+    scope, scope_args = access.recognition_scope("recognition_id")
     row = conn.execute(
-        "SELECT * FROM agent_proposals WHERE proposal_id=?", (proposal_id,),
+        f"SELECT * FROM agent_proposals WHERE proposal_id=? AND {scope}",
+        (proposal_id, *scope_args),
     ).fetchone()
     return dict(row) if row else None
 
 
 def list_proposals(conn, limit: int = 50, status: str | None = None) -> list[dict]:
-    sql = "SELECT * FROM agent_proposals"
-    args: list = []
+    scope, scope_args = access.recognition_scope("recognition_id")
+    sql = "SELECT * FROM agent_proposals WHERE " + scope
+    args: list = list(scope_args)
     if status:
-        sql += " WHERE status=?"
+        sql += " AND status=?"
         args.append(status)
     sql += " ORDER BY id DESC LIMIT ?"
     args.append(limit)
@@ -98,6 +102,7 @@ def upsert_run(
     fallback_reason: str | None,
     steps: int,
     planner_mode: str,
+    prompt_version: str | None,
     llm_calls: int,
     repairs: int,
     latency_ms: int,
@@ -108,17 +113,19 @@ def upsert_run(
     conn.execute(
         "INSERT INTO agent_runs("
         "trace_id, recognition_id, plot_id, status, fallback_used, fallback_reason, steps, "
-        "planner_mode, llm_calls, repairs, latency_ms, total_tokens, answer_json, created_at"
-        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+        "planner_mode, prompt_version, llm_calls, repairs, latency_ms, total_tokens, "
+        "answer_json, created_at"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
         "ON CONFLICT(trace_id) DO UPDATE SET "
         "status=excluded.status, fallback_used=excluded.fallback_used, "
         "fallback_reason=excluded.fallback_reason, steps=excluded.steps, "
-        "planner_mode=excluded.planner_mode, llm_calls=excluded.llm_calls, "
+        "planner_mode=excluded.planner_mode, prompt_version=excluded.prompt_version, "
+        "llm_calls=excluded.llm_calls, "
         "repairs=excluded.repairs, latency_ms=excluded.latency_ms, "
         "total_tokens=excluded.total_tokens, answer_json=excluded.answer_json",
         (
             trace_id, recognition_id, plot_id, status, 1 if fallback_used else 0,
-            fallback_reason, steps, planner_mode, llm_calls, repairs, latency_ms,
+            fallback_reason, steps, planner_mode, prompt_version, llm_calls, repairs, latency_ms,
             total_tokens, json.dumps(answer, ensure_ascii=False), created_at,
         ),
     )
@@ -145,7 +152,11 @@ def replace_steps(conn, trace_id: str, events: list[dict]) -> None:
 
 
 def get_run(conn, trace_id: str) -> dict | None:
-    row = conn.execute("SELECT * FROM agent_runs WHERE trace_id=?", (trace_id,)).fetchone()
+    scope, scope_args = access.recognition_scope("recognition_id")
+    row = conn.execute(
+        f"SELECT * FROM agent_runs WHERE trace_id=? AND {scope}",
+        (trace_id, *scope_args),
+    ).fetchone()
     if not row:
         return None
     run = dict(row)
@@ -163,9 +174,12 @@ def get_run(conn, trace_id: str) -> dict | None:
 
 
 def list_runs(conn, limit: int = 50) -> list[dict]:
+    scope, scope_args = access.recognition_scope("recognition_id")
     rows = rows_to_dicts(conn.execute(
         "SELECT trace_id, recognition_id, plot_id, status, fallback_used, fallback_reason, "
-        "steps, planner_mode, llm_calls, repairs, latency_ms, total_tokens, created_at "
-        "FROM agent_runs ORDER BY created_at DESC LIMIT ?", (limit,),
+        "steps, planner_mode, prompt_version, llm_calls, repairs, latency_ms, "
+        "total_tokens, created_at "
+        f"FROM agent_runs WHERE {scope} ORDER BY created_at DESC LIMIT ?",
+        (*scope_args, limit),
     ).fetchall())
     return rows

@@ -40,8 +40,8 @@ _site_packages = os.path.join(os.path.dirname(os.path.abspath(sys.executable)),
 if os.path.isdir(_site_packages) and _site_packages not in sys.path:
     sys.path.insert(0, _site_packages)
 
-import requests
-from PIL import Image, ImageOps
+import requests  # noqa: E402
+from PIL import Image, ImageOps  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
@@ -493,7 +493,6 @@ def bing_group(session: requests.Session, query: str, keywords: tuple[str, ...] 
 
 
 def so_group(session: requests.Session, query: str, keywords: tuple[str, ...] = ()):
-    page_url = f"{SO_PAGE}?q={quote(query)}"
     for sn in (0, 30, 60):
         polite_sleep(SEARCH_DELAY)
         payload = fetch_json(session, SO_URL, {

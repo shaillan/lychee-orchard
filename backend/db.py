@@ -7,6 +7,7 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
+from . import pg
 from .tenancy import DEFAULT_TENANT, current_tenant, normalize_tenant
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -14,6 +15,7 @@ DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = Path(os.environ.get("ORCHARD_DB", DATA_DIR / "orchard.db"))
 _INIT_LOCK = threading.Lock()
+_PG_READY: set[str] = set()
 
 SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -27,8 +29,11 @@ CREATE TABLE IF NOT EXISTS plots (
     tree_count    INTEGER NOT NULL,
     planting_year INTEGER NOT NULL,
     location      TEXT,
+    owner_id      INTEGER,                    -- 同一租户内的用户级归属；NULL = 管理/公共
     created_at    TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_plots_owner ON plots(owner_id);
+
 
 CREATE TABLE IF NOT EXISTS farm_operations (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,6 +102,7 @@ CREATE TABLE IF NOT EXISTS recognitions (
     created_at      TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_rec_created ON recognitions(created_at);
+CREATE INDEX IF NOT EXISTS idx_rec_plot_created ON recognitions(plot_id, created_at);
 
 CREATE TABLE IF NOT EXISTS batches (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -117,6 +123,7 @@ CREATE TABLE IF NOT EXISTS batches (
     arrived_at      TEXT,                   -- 到货
     created_at      TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_batch_plot_status ON batches(plot_id, status);
 
 -- 农残快检记录：报告图 + 检测项 + 结论，不合格会把批次改为 blocked
 CREATE TABLE IF NOT EXISTS residue_tests (
@@ -161,6 +168,7 @@ CREATE TABLE IF NOT EXISTS agent_runs (
     fallback_reason TEXT,
     steps          INTEGER NOT NULL DEFAULT 0,
     planner_mode   TEXT,
+    prompt_version TEXT,
     llm_calls      INTEGER NOT NULL DEFAULT 0,
     repairs        INTEGER NOT NULL DEFAULT 0,
     latency_ms     INTEGER NOT NULL DEFAULT 0,
@@ -169,6 +177,7 @@ CREATE TABLE IF NOT EXISTS agent_runs (
     created_at     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_agent_runs_created ON agent_runs(created_at);
+CREATE INDEX IF NOT EXISTS idx_agent_runs_recognition ON agent_runs(recognition_id);
 
 CREATE TABLE IF NOT EXISTS agent_steps (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -235,11 +244,58 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS refresh_tokens (
     token_hash TEXT PRIMARY KEY,
     username   TEXT NOT NULL,
+    user_id    INTEGER,
     role       TEXT NOT NULL DEFAULT 'farmer',
     expires_at TEXT NOT NULL,
     revoked_at TEXT,
     created_at TEXT NOT NULL
 );
+
+-- 巡园 job 快照：内存队列重启后仍能查询状态（不能续跑）
+CREATE TABLE IF NOT EXISTS patrol_jobs (
+    job_id       TEXT PRIMARY KEY,
+    user_id      INTEGER,
+    patrol_id    TEXT NOT NULL,
+    status       TEXT NOT NULL,
+    total        INTEGER NOT NULL DEFAULT 0,
+    done         INTEGER NOT NULL DEFAULT 0,
+    failed       INTEGER NOT NULL DEFAULT 0,
+    results_json TEXT,
+    failures_json TEXT,
+    report_json  TEXT,
+    error        TEXT,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_patrol_jobs_user ON patrol_jobs(user_id, created_at);
+
+-- 登录失败计数：同一租户内按用户名锁定
+CREATE TABLE IF NOT EXISTS login_attempts (
+    username    TEXT PRIMARY KEY,
+    failures    INTEGER NOT NULL DEFAULT 0,
+    locked_until TEXT,
+    updated_at  TEXT NOT NULL
+);
+
+-- 管理/安全审计：登录、提案确认、租户/地块授权等
+CREATE TABLE IF NOT EXISTS audit_log (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor      TEXT,
+    action     TEXT NOT NULL,
+    target     TEXT,
+    detail     TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
+
+-- 地块授权：technician / 协作用户可被授权查看指定地块
+CREATE TABLE IF NOT EXISTS plot_assignments (
+    plot_id    INTEGER NOT NULL REFERENCES plots(id),
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (plot_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_assign_user ON plot_assignments(user_id);
 """
 
 
@@ -252,6 +308,8 @@ def tenant_db_path(tenant: str | None = None) -> Path:
 
 
 def tenant_db_exists(tenant: str | None = None) -> bool:
+    if pg.is_postgres():
+        return pg.schema_exists(tenant)
     path = tenant_db_path(tenant)
     return path.exists() and path.stat().st_size > 0
 
@@ -277,7 +335,40 @@ def _initialize_path(path: Path) -> None:
             conn.close()
 
 
-def connect() -> sqlite3.Connection:
+def _pg_initialize(tenant: str | None = None) -> None:
+    conn = pg.connect()
+    try:
+        for statement in schema_statements("postgresql"):
+            conn.execute(statement)
+        from .migrations import BASELINE_REVISION
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS alembic_version "
+            "(version_num VARCHAR(32) NOT NULL PRIMARY KEY)")
+        conn.execute(
+            "INSERT INTO alembic_version(version_num) VALUES (?) "
+            "ON CONFLICT(version_num) DO NOTHING",
+            (BASELINE_REVISION,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    _PG_READY.add(normalize_tenant(tenant or current_tenant()))
+
+
+def _ensure_pg_ready() -> None:
+    tenant = current_tenant()
+    if tenant in _PG_READY:
+        return
+    with _INIT_LOCK:
+        if tenant in _PG_READY:
+            return
+        _pg_initialize(tenant)
+
+
+def connect():
+    if pg.is_postgres():
+        _ensure_pg_ready()
+        return pg.connect()
     path = tenant_db_path()
     if not path.exists() or path.stat().st_size == 0:
         _initialize_path(path)
@@ -298,6 +389,9 @@ def get_conn():
 
 
 def init_db(tenant: str | None = None) -> None:
+    if pg.is_postgres():
+        _pg_initialize(tenant)
+        return
     _initialize_path(tenant_db_path(tenant))
 
 
@@ -306,6 +400,16 @@ def _migrate(conn) -> None:
     columns = {row["name"] for row in conn.execute("PRAGMA table_info(trace_hash_log)")}
     if "payload_json" not in columns:
         conn.execute("ALTER TABLE trace_hash_log ADD COLUMN payload_json TEXT")
+
+    refresh_columns = {row["name"] for row in conn.execute("PRAGMA table_info(refresh_tokens)")}
+    if "user_id" not in refresh_columns:
+        conn.execute("ALTER TABLE refresh_tokens ADD COLUMN user_id INTEGER")
+
+    # 用户级数据归属：旧库补 owner_id；已有数据保持 NULL（管理员/公共可见）
+    plot_columns = {row["name"] for row in conn.execute("PRAGMA table_info(plots)")}
+    if "owner_id" not in plot_columns:
+        conn.execute("ALTER TABLE plots ADD COLUMN owner_id INTEGER")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_plots_owner ON plots(owner_id)")
 
     # 识别→处置闭环：旧库补状态列（status 带默认值，旧行自动回填 pending）
     rec_columns = {row["name"] for row in conn.execute("PRAGMA table_info(recognitions)")}

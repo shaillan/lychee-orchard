@@ -71,6 +71,13 @@
       "min_confidence": 0.6
     }
   ],
+  "recommended_threshold": {
+    "target_accuracy": 0.85,
+    "threshold": 0.9,
+    "coverage_pct": 55.4,
+    "samples": 41,
+    "accuracy": 0.8537
+  },
   "by_class": [
     {
       "label": "非目标",

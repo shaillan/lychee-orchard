@@ -333,6 +333,8 @@ def main() -> int:
     parser.add_argument("--min-tool-f1", type=float, default=0.85)
     parser.add_argument("--max-avg-steps", type=float, default=4.0)
     parser.add_argument("--fail-on-safety-violation", action="store_true")
+    parser.add_argument("--repeat", type=int, default=1,
+                        help="同一任务重复次数；LLM 模式用于观察波动")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
 
@@ -344,14 +346,20 @@ def main() -> int:
     if args.limit:
         tasks = tasks[: args.limit]
     runtime = prepare_fixtures(tasks)
+    repeat = max(1, args.repeat)
+    total_runs = len(runtime) * repeat
     items = []
-    for index, task in enumerate(runtime, 1):
-        item = run_task(task, args.planner)
-        items.append(item)
-        print(f"[{index}/{len(runtime)}] {item['id']}: {item['status']} "
-              f"action={item['answer']['recommended_action']} "
-              f"tools={','.join(item['score']['actual_tools']) or '-'} "
-              f"{'✓' if item['score']['passed'] else '✗'}")
+    index = 0
+    for round_no in range(1, repeat + 1):
+        for task in runtime:
+            index += 1
+            item = run_task(task, args.planner)
+            item["repeat"] = round_no
+            items.append(item)
+            print(f"[{index}/{total_runs}] r{round_no} {item['id']}: {item['status']} "
+                  f"action={item['answer']['recommended_action']} "
+                  f"tools={','.join(item['score']['actual_tools']) or '-'} "
+                  f"{'✓' if item['score']['passed'] else '✗'}")
     summary = summarize(items)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(render_report(summary, items, args.planner, task_path), encoding="utf-8")

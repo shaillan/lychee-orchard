@@ -62,6 +62,29 @@ def risk_coverage(items: list[dict]) -> list[dict]:
     return out
 
 
+def recommend_threshold(items: list[dict], target: float = 0.85) -> dict | None:
+    """找到达到目标已作答准确率的最低置信度阈值。"""
+    answered = [it for it in items if _answered(it) and it.get("confidence") is not None]
+    if not answered:
+        return None
+    ordered = sorted(answered, key=lambda it: float(it["confidence"]), reverse=True)
+    best = None
+    correct = 0
+    for index, item in enumerate(ordered, 1):
+        if item.get("correct"):
+            correct += 1
+        accuracy = correct / index
+        if accuracy >= target:
+            best = {
+                "target_accuracy": target,
+                "threshold": round(float(item["confidence"]), 4),
+                "coverage_pct": round(index / len(ordered) * 100, 1),
+                "samples": index,
+                "accuracy": round(accuracy, 4),
+            }
+    return best
+
+
 def summarize(items: list[dict]) -> dict:
     valid = [it for it in items if not it.get("error")]
     answered = [it for it in valid if _answered(it)]
@@ -97,6 +120,7 @@ def summarize(items: list[dict]) -> dict:
         "ece": expected_calibration_error(pairs),
         "confidence_mean": round(statistics.fmean(confidences), 4) if confidences else 0.0,
         "risk_coverage": risk_coverage(valid),
+        "recommended_threshold": recommend_threshold(valid),
         "by_class": classes,
     }
 
@@ -113,6 +137,14 @@ def render_markdown(report: dict, source: str) -> str:
         f"- 覆盖率：{report['coverage']:.1%}",
         f"- ECE：{report['ece']:.4f}（越小越校准）",
         f"- 平均置信度：{report['confidence_mean']:.4f}",
+    ]
+    rec = report.get("recommended_threshold")
+    if rec:
+        lines.append(
+            f"- 目标 {rec['target_accuracy']:.0%} 准确率的建议阈值："
+            f"{rec['threshold']:.2f}（覆盖 {rec['coverage_pct']}%，{rec['samples']} 张）"
+        )
+    lines += [
         "",
         "## Risk–Coverage",
         "",

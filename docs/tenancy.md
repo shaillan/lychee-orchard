@@ -107,8 +107,27 @@ POST /api/admin/tenants   {"tenant_id":"farm-a","seed_demo":false}
 
 生产建议：
 
-1. 换 Postgres；
-2. 用 schema-per-tenant 或 `tenant_id` 行级隔离 + RLS；
-3. JWT 加刷新 token、角色权限、租户开通/停用；
+1. 换 Postgres（`DATABASE_URL`，已提供 `backend/pg.py` 适配层）；
+2. 用 schema-per-tenant（已实现 default→public、其它→tenant_*）或 `tenant_id` 行级隔离 + RLS；
+3. 已有刷新 token 与角色；补租户停用、配额和账号生命周期；
 4. 管理端单独鉴权，平台级统计走汇总库；
 5. 每个租户的连接池、备份、配额独立。
+
+## 6. 用户级数据归属
+
+租户隔离之外，同一租户内还有用户级权限：
+
+```text
+admin / local  → 整个租户
+farmer         → plots.owner_id = 当前 user_id，或被 plot_assignments 授权的地块
+technician     → 被 plot_assignments 授权的地块，以及自己拥有的地块
+```
+
+- 新建地块时，`farmer` 自动写入 `owner_id`；`admin` 创建的地块 `owner_id` 为空，全租户可见；
+- 管理员可通过 `GET /api/admin/plots`、`POST /api/admin/plots/{id}/assign`、`DELETE /api/admin/plots/{id}/assign/{user_id}`、`POST /api/admin/plots/{id}/transfer` 分配/转移地块；
+- 识别、农事、用药、批次、待办、看板、合规明细都通过 `plot_id` 继承地块归属；
+- Agent 工具读取识别/地块/安全间隔期时复用同一套过滤；Agent run / proposal 也按 recognition 所属地块过滤；
+- 公开溯源按溯源码访问，不做用户级过滤（溯源码本身是凭证）；
+- 登录、提案确认/拒绝、租户开通、地块分配/转移会写 `audit_log`，管理员可通过 `GET /api/admin/audit` 查看。
+
+这意味着：同一个 `tenant_id` 下，张三和李四只看到各自的地块；管理员能看到全部。

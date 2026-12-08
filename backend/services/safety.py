@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
+from .. import access
 from ..rules import PESTICIDE_BY_CAS, PESTICIDE_BY_NAME
 
 
@@ -32,7 +33,7 @@ def parse_date(value: str) -> date:
 
 def require_plot(conn, plot_id: int) -> dict:
     row = conn.execute("SELECT * FROM plots WHERE id=?", (plot_id,)).fetchone()
-    if not row:
+    if not row or not access.can_access_plot(conn, plot_id):
         raise PlotNotFoundError("地块不存在")
     return dict(row)
 

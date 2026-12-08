@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from .. import config
 from ..auth import require_user
 from ..services import agent_runs as agent_run_service
+from ..schemas import AgentRunDetailOut, AgentRunListOut, ProposalListOut, ProposalOut
 from ..services import proposals as proposal_service
 from .orchestrator import DiagnosisOrchestrator, RecognitionNotFoundError, SeedFailedError
 from .planner import NativeToolCallingPlanner, OpenAICompatPlanner
@@ -56,12 +57,12 @@ def diagnose(
         raise HTTPException(500, str(exc))
 
 
-@router.get("/runs")
+@router.get("/runs", response_model=AgentRunListOut)
 def list_runs(limit: int = 50):
     return {"runs": agent_run_service.list_runs(max(1, min(limit, 200)))}
 
 
-@router.get("/runs/{trace_id}")
+@router.get("/runs/{trace_id}", response_model=AgentRunDetailOut)
 def get_run(trace_id: str):
     run = agent_run_service.get_run(trace_id)
     if not run:
@@ -69,12 +70,12 @@ def get_run(trace_id: str):
     return run
 
 
-@router.get("/proposals")
+@router.get("/proposals", response_model=ProposalListOut)
 def list_proposals(limit: int = 50, status: str | None = None):
     return {"proposals": proposal_service.list_proposals(max(1, min(limit, 200)), status)}
 
 
-@router.get("/proposals/{proposal_id}")
+@router.get("/proposals/{proposal_id}", response_model=ProposalOut)
 def get_proposal(proposal_id: str):
     proposal = proposal_service.get_proposal(proposal_id)
     if not proposal:
@@ -82,7 +83,7 @@ def get_proposal(proposal_id: str):
     return proposal
 
 
-@router.post("/proposals/{proposal_id}/confirm", dependencies=[Depends(require_user)])
+@router.post("/proposals/{proposal_id}/confirm", response_model=ProposalOut, dependencies=[Depends(require_user)])
 def confirm_proposal(proposal_id: str, payload: ProposalDecisionIn | None = None):
     decision = payload or ProposalDecisionIn()
     try:
@@ -98,7 +99,7 @@ def confirm_proposal(proposal_id: str, payload: ProposalDecisionIn | None = None
         raise HTTPException(409, str(exc))
 
 
-@router.post("/proposals/{proposal_id}/reject", dependencies=[Depends(require_user)])
+@router.post("/proposals/{proposal_id}/reject", response_model=ProposalOut, dependencies=[Depends(require_user)])
 def reject_proposal(proposal_id: str, payload: ProposalDecisionIn | None = None):
     decision = payload or ProposalDecisionIn()
     try:

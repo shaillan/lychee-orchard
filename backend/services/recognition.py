@@ -6,11 +6,12 @@ from pathlib import Path
 
 from starlette.concurrency import run_in_threadpool
 
-from .. import ai_service, config, photo_quality
+from .. import access, ai_service, config, photo_quality
 from ..db import get_conn
 from ..image_validation import ImageValidationError, validate_image
 from ..repositories.recognitions import insert_recognition
 from ..rules import build_suggestion
+from .plots import plot_or_404
 
 
 class RecognitionInputError(ValueError):
@@ -98,6 +99,9 @@ async def create_from_upload(
 ) -> dict:
     if not data:
         raise RecognitionInputError("图片为空")
+    if plot_id is not None:
+        with get_conn() as conn:
+            plot_or_404(conn, plot_id)
     try:
         meta = await run_in_threadpool(validate_image, data)
     except ImageValidationError as exc:
@@ -123,7 +127,7 @@ async def create_from_upload(
         result["id"] = insert_recognition(
             conn,
             plot_id=plot_id,
-            user_id="farmer_01",
+            user_id=access.current().get("subject") or "farmer_01",
             image_url=url,
             result=result,
             patrol_id=patrol_id,
@@ -143,6 +147,9 @@ def create_demo(
     plot_id: int | None,
     patrol_id: str | None,
 ) -> dict:
+    if plot_id is not None:
+        with get_conn() as conn:
+            plot_or_404(conn, plot_id)
     result = ai_service.recognize_known(pest_class, confidence, days_to_harvest)
     with get_conn() as conn:
         result["id"] = insert_recognition(

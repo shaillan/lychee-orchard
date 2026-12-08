@@ -18,7 +18,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import ai_service, config, crack, maturity, observability, tenancy, weather
+from . import access, ai_service, config, observability, tenancy, weather
+from . import crack, maturity  # noqa: F401  # 旧测试通过 backend.main 打补丁
 from .agent.router import router as agent_router
 from . import auth as auth_module
 from .auth import require_admin
@@ -34,21 +35,19 @@ from .db import get_conn, init_db, rows_to_dicts
 from .errors import install_error_handlers
 from .idempotency import IdempotencyConflict, get as get_idempotent, save as save_idempotent
 from .image_validation import ImageValidationError, validate_image
+from .maintenance import cleanup as cleanup_data
 from .pagination import next_cursor
 from .rate_limit import RateLimitExceeded, check as check_rate_limit
 from .services import batches as batch_service
 from . import tracing
-from .services import dashboard as dashboard_service
 from .services import pesticides as pesticide_service
-from .services import plots as plot_service
+from .services import patrol_jobs as patrol_job_service
 from .services import patrols as patrol_service
 from .services import recognition as recognition_service
-from .services import todos as todo_service
-from .services.safety import SafetyDateError, UnknownPesticideError, check_safety as _check_safety
+from .services.safety import SafetyDateError, check_safety as _check_safety
 from .schemas import (
-    BatchEventIn, BatchIn, DemoRecognitionIn, MaturityCheckIn, OperationIn,
-    PesticideRecordIn, PlotIn, RecognitionHandleIn, ResidueTestIn, VoidIn,
-    WeatherRegionIn,
+    DemoRecognitionIn, JsonList, JsonObject, PatrolReportOut,
+    RecognitionHandleIn, RecognitionOut,
 )
 from .rules import PESTS, validate_knowledge
 from .seed import seed_extras_if_missing, seed_if_empty
@@ -66,8 +65,8 @@ app = FastAPI(title="智慧果园管家 API", version="1.0.0")
 install_error_handlers(app)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
-    expose_headers=["X-Request-ID"],
+    allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"],
+    expose_headers=["X-Request-ID", "X-Next-Cursor"],
 )
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/assets", StaticFiles(directory=FRONTEND_DIR), name="assets")
@@ -89,6 +88,17 @@ _RATE_LIMIT_PATHS = {
 }
 
 
+def _secure_headers(response, request: Request) -> None:
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault(
+        "Permissions-Policy", "geolocation=(), microphone=(), camera=(self)")
+    if request.url.scheme == "https":
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+
+
 def _metric_path(request: Request) -> str:
     route = request.scope.get("route")
     template = getattr(route, "path", None) if route is not None else None
@@ -104,7 +114,7 @@ async def _observability_middleware(request: Request, call_next):
     try:
         identity = auth_module.resolve_identity(request)
     except HTTPException as exc:
-        return JSONResponse(
+        response = JSONResponse(
             status_code=exc.status_code,
             content={
                 "code": "unauthorized" if exc.status_code == 401 else "forbidden",
@@ -114,9 +124,12 @@ async def _observability_middleware(request: Request, call_next):
             },
             headers={"X-Request-ID": request_id},
         )
+        _secure_headers(response, request)
+        return response
     request.state.identity = identity
     request.state.tenant_id = identity["tenant"]
     tenant_token = tenancy.use_tenant(identity["tenant"])
+    identity_token = access.set_identity(identity)
 
     path = request.url.path
     if request.method == "POST" and path in _RATE_LIMIT_PATHS:
@@ -125,8 +138,9 @@ async def _observability_middleware(request: Request, call_next):
         try:
             check_rate_limit(key)
         except RateLimitExceeded as exc:
+            access.reset_identity(identity_token)
             tenancy.reset_tenant(tenant_token)
-            return JSONResponse(
+            response = JSONResponse(
                 status_code=429,
                 content={
                     "code": "rate_limited",
@@ -139,11 +153,14 @@ async def _observability_middleware(request: Request, call_next):
                     "Retry-After": str(exc.retry_after),
                 },
             )
+            _secure_headers(response, request)
+            return response
     started = time.perf_counter()
     try:
         if path.startswith(_METRICS_SKIP):
             response = await call_next(request)
             response.headers["X-Request-ID"] = request_id
+            _secure_headers(response, request)
             return response
         with tracing.span(
             "http.request",
@@ -169,8 +186,10 @@ async def _observability_middleware(request: Request, call_next):
         observability.metrics.inc("orchard_http_requests_total", status=response.status_code, **labels)
         observability.metrics.observe("orchard_http_request_duration_seconds", elapsed, **labels)
         response.headers["X-Request-ID"] = request_id
+        _secure_headers(response, request)
         return response
     finally:
+        access.reset_identity(identity_token)
         tenancy.reset_tenant(tenant_token)
 
 
@@ -179,6 +198,12 @@ def _startup() -> None:
     init_db()
     seed_if_empty()
     seed_extras_if_missing()
+    if config.CLEANUP_ON_STARTUP:
+        try:
+            cleanup_data()
+            patrol_job_service.mark_stale_jobs()
+        except Exception:
+            logger.warning("启动清理失败", exc_info=True)
     problems = validate_knowledge()
     if problems:  # 只告警不阻断：数据笔误不能把演示环境拖垮
         logger.warning("知识库自检发现 %d 个问题：%s", len(problems), "；".join(problems))
@@ -242,7 +267,7 @@ def _qr_png(data: str) -> bytes:
 # ---------------------------------------------------------------------------
 # 病虫害识别
 # ---------------------------------------------------------------------------
-@app.post("/api/recognitions")
+@app.post("/api/recognitions", response_model=JsonObject)
 async def create_recognition(
     file: UploadFile = File(...),
     plot_id: int | None = Form(None),
@@ -283,7 +308,7 @@ async def create_recognition(
     return result
 
 
-@app.post("/api/recognitions/demo")
+@app.post("/api/recognitions/demo", response_model=JsonObject)
 def create_demo_recognition(payload: DemoRecognitionIn):
     return recognition_service.create_demo(
         pest_class=payload.pest_class,
@@ -294,7 +319,7 @@ def create_demo_recognition(payload: DemoRecognitionIn):
     )
 
 
-@app.get("/api/recognitions")
+@app.get("/api/recognitions", response_model=list[RecognitionOut])
 def list_recognitions(
     response: Response,
     plot_id: int | None = None,
@@ -319,6 +344,10 @@ def list_recognitions(
         if before_id:
             conditions.append("r.id<?")
             args.append(before_id)
+        owner_condition, owner_args = access.plot_scope("p")
+        if owner_condition != "1=1":
+            conditions.append(owner_condition)
+            args.extend(owner_args)
         if conditions:
             sql += "WHERE " + " AND ".join(conditions) + " "
         sql += "ORDER BY r.id DESC LIMIT ?"
@@ -330,7 +359,7 @@ def list_recognitions(
     return rows
 
 
-@app.get("/api/patrols/{patrol_id}")
+@app.get("/api/patrols/{patrol_id}", response_model=PatrolReportOut)
 def get_patrol(patrol_id: str):
     """把同一次巡园上传的多张识别结果聚合成一份现场结论。"""
     if not _PATROL_ID_RE.fullmatch(patrol_id):
@@ -341,7 +370,7 @@ def get_patrol(patrol_id: str):
         raise HTTPException(404, str(exc))
 
 
-@app.post("/api/recognitions/{rid}/handle")
+@app.post("/api/recognitions/{rid}/handle", response_model=JsonObject)
 def handle_recognition(rid: int, payload: RecognitionHandleIn):
     """识别→处置闭环：按建议用药 / 人工清除（农事）/ 忽略 / 误判。
 
@@ -362,6 +391,11 @@ def handle_recognition(rid: int, payload: RecognitionHandleIn):
     with get_conn() as conn:
         rec = conn.execute("SELECT * FROM recognitions WHERE id=?", (rid,)).fetchone()
         if not rec:
+            raise HTTPException(404, "识别记录不存在")
+        if rec["plot_id"] is None:
+            if not access.is_admin():
+                raise HTTPException(404, "识别记录不存在")
+        elif not access.can_access_plot(conn, rec["plot_id"]):
             raise HTTPException(404, "识别记录不存在")
         if rec["status"] != "pending":
             raise HTTPException(409, "该识别已处置，无需重复操作")
@@ -431,22 +465,23 @@ def handle_recognition(rid: int, payload: RecognitionHandleIn):
         }
 
 
-@app.get("/api/recognitions/corrections")
+@app.get("/api/recognitions/corrections", response_model=JsonObject)
 def list_corrections(limit: int = Query(500, le=2000)):
     """人工纠错样本：可直接作为评测集或微调数据（detected_class → actual_class）。
 
     只返回写了实际类别的记录；仅标「误判」但没选正确类别的不算纠错样本。
     """
     with get_conn() as conn:
+        scope, scope_args = access.child_scope("plot_id")
         rows = rows_to_dicts(conn.execute(
             "SELECT id, plot_id, image_url, detected_class, actual_class, confidence, "
             "handle_note, handled_at, created_at FROM recognitions "
-            "WHERE actual_class IS NOT NULL AND actual_class != detected_class "
-            "ORDER BY handled_at DESC LIMIT ?", (limit,)).fetchall())
+            f"WHERE actual_class IS NOT NULL AND actual_class != detected_class AND {scope} "
+            "ORDER BY handled_at DESC LIMIT ?", (*scope_args, limit)).fetchall())
     return {"count": len(rows), "rows": rows}
 
 
-@app.get("/api/pests")
+@app.get("/api/pests", response_model=JsonList)
 def list_pests():
     return [{"name": k, **v} for k, v in PESTS.items()]
 
@@ -454,7 +489,7 @@ def list_pests():
 # ---------------------------------------------------------------------------
 # 采收批次与溯源
 # ---------------------------------------------------------------------------
-@app.post("/api/uploads")
+@app.post("/api/uploads", response_model=JsonObject)
 async def upload_file(
     file: UploadFile = File(...),
     idempotency_key: str | None = Header(None, alias="Idempotency-Key"),
@@ -544,12 +579,12 @@ def _p95(values: list[float]) -> float:
     return round(ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))], 2)
 
 
-@app.get("/healthz")
+@app.get("/healthz", response_model=JsonObject)
 def healthz():
     return {"status": "ok", "time": datetime.now().isoformat(timespec="seconds")}
 
 
-@app.get("/readyz")
+@app.get("/readyz", response_model=JsonObject)
 def readyz():
     try:
         with get_conn() as conn:
@@ -564,7 +599,7 @@ def metrics_endpoint():
     return Response(observability.metrics.render(), media_type="text/plain; version=0.0.4")
 
 
-@app.get("/api/admin/usage", dependencies=[Depends(require_admin)])
+@app.get("/api/admin/usage", response_model=JsonObject, dependencies=[Depends(require_admin)])
 def admin_usage(days: int = Query(7, ge=1, le=90)):
     """本地/单机演示用的用量摘要：识别调用、token、延迟、Agent 轨迹。"""
     vision = _recent(_read_jsonl(config.VISION_METRICS_LOG), days)

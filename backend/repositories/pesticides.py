@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from .. import access
 from ..db import rows_to_dicts
 
 
@@ -18,6 +19,10 @@ def list_records(conn, plot_id: int | None = None, limit: int = 100,
     if before_id:
         conditions.append("r.id<?")
         args.append(before_id)
+    owner_condition, owner_args = access.plot_scope("p")
+    if owner_condition != "1=1":
+        conditions.append(owner_condition)
+        args.extend(owner_args)
     if conditions:
         sql += "WHERE " + " AND ".join(conditions) + " "
     sql += "ORDER BY r.id DESC LIMIT ?"
@@ -42,7 +47,12 @@ def insert_record(conn, *, plot_id: int, known: dict, dosage: str, dilution: str
 
 def get_record(conn, table: str, record_id: int) -> dict | None:
     row = conn.execute(f"SELECT * FROM {table} WHERE id=?", (record_id,)).fetchone()
-    return dict(row) if row else None
+    if not row:
+        return None
+    data = dict(row)
+    if not access.can_access_plot(conn, data.get("plot_id")):
+        return None
+    return data
 
 
 def void_record(conn, table: str, record_id: int, *, reason: str, operator: str,
